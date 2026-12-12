@@ -1,5 +1,7 @@
 # Calificador Stanford-Binet (Forma L-M)
 
+**Sitio:** https://calificador-stanford-binet.vercel.app
+
 Calificador web de la **Escala de Inteligencia Stanford-Binet, Forma L-M** (edición en castellano, «Medida de la inteligencia», Terman y Merrill).
 
 Se registran las pruebas aprobadas por nivel de edad. El calificador establece la edad basal y la edad techo, suma los meses de crédito y calcula la edad mental y el CI de razón (con la corrección de la edad cronológica entre los 13 y 16 años, según el manual). Además:
