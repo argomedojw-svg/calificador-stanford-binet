@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stanford-Binet L-M · Calificador</title>
+<style>
+:root{
+  --ink:#191919; --ink2:#3d4a66; --mut:#666666; --line:#dfe3ec; --bg:#f4f6fa; --card:#fff;
+  --navy:#1f3864; --blue:#2e75b6; --blue-50:#eaf1fb; --ok:#0a7d1d; --ok-50:#e9f7ec; --no:#c62828; --no-50:#fdecea;
+  --amber:#c55a11; --amber-50:#fbeee6; --warn:#8a5a00; --warn-50:#fff6e0;
+  --s1:#257de0; --s1-light:#84b9f3; --s1-track:#e6effb; --grid:#e7e7e7; --axis:#c2c2c2; --good:#0aac23; --crit:#dc3c3d;
+  --r:14px; --sh:0 1px 2px rgba(20,33,61,.06),0 4px 16px rgba(20,33,61,.06); --hh:58px; --th:46px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+/* cabecera y pestañas */
+.top{position:sticky;top:0;z-index:30;background:var(--navy);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;line-height:1.15;margin-right:auto;min-width:0}
+.brand b{font-size:17px;letter-spacing:.2px}
+.brand span{font-size:12px;opacity:.75}
+.tb{display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px;min-height:38px;color:var(--ink)}
+.btn:hover{border-color:var(--blue)}
+.btn:focus-visible,.tab:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.top .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+.top .btn:hover{background:rgba(255,255,255,.2)}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.sm{padding:5px 9px;min-height:30px;font-size:13px;border-radius:8px}
+.tabs{position:sticky;top:var(--hh);z-index:25;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:center;gap:2px;padding:0 8px;box-shadow:0 2px 8px rgba(20,33,61,.05)}
+.tab{border:0;background:none;padding:12px 16px 10px;font-weight:700;font-size:14.5px;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;min-height:46px}
+.tab[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--navy)}
+.tab .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amber);margin-left:6px;vertical-align:middle}
+.banner{max-width:1240px;margin:12px auto 0;padding:10px 14px;background:var(--warn-50);color:var(--warn);border:1px solid #f1d9a6;border-radius:12px;font-size:13.5px;display:flex;gap:10px;align-items:flex-start}
+.banner button{margin-left:auto;border:0;background:none;color:var(--warn);font-weight:800;cursor:pointer;font-size:16px;line-height:1}
+/* paneles */
+.wrap{max-width:1240px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.wrap>section,.wrap>aside{min-width:0}
+.inner{max-width:1000px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid #e9ecf3}
+.card+.card{margin-top:14px}
+.card h2{font-size:15.5px;margin:0;padding:14px 16px;border-bottom:1px solid var(--line);color:var(--navy);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 small{font-weight:500;color:var(--mut);font-size:12.5px}
+.pad{padding:14px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);font-weight:600}
+label.f input,label.f select,label.f textarea{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:#fff;font-size:15px;color:var(--ink);font-weight:400;min-height:40px}
+label.f input:focus,label.f select:focus,label.f textarea:focus,.num:focus,.interp:focus{outline:2px solid var(--blue);outline-offset:0;border-color:var(--blue)}
+.chk{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--ink2);margin-top:8px;cursor:pointer}
+.chk input{width:18px;height:18px}
+.ecline{margin-top:10px;font-size:13px;color:var(--ink2);background:var(--blue-50);border-radius:9px;padding:8px 10px}
+/* registro */
+.nav{position:sticky;top:calc(var(--hh) + var(--th));z-index:10;background:var(--bg);padding:10px 2px 8px;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.chip{min-width:0;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 2px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--ink2);text-align:center;white-space:nowrap}
+.navley{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut);padding:0 2px 2px}
+.navley span{display:inline-flex;align-items:center;gap:5px}
+.navley i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid var(--line);background:#fff}
+.lvnav{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:12px 14px 14px;border-top:1px solid #eef0f5;margin-top:4px}
+.lvnav>:first-child{justify-self:start} .lvnav>:last-child{justify-self:end} .lvnav .up{display:none}
+.mut{color:var(--mut)}
+table.t.ta th{width:auto;font-size:12px;text-transform:uppercase;letter-spacing:.3px} table.t.ta td{white-space:nowrap} table.t.ta td:first-child{white-space:normal;font-weight:600}
+@media screen and (max-width:600px){table.ta thead{display:none} table.ta,table.ta tbody,table.ta tr,table.ta td{display:block;width:100%} table.ta tr{padding:10px 0;border-bottom:1px solid #e4e8f0} table.ta td{border:0!important;padding:2px 0!important;white-space:normal!important} table.ta td:first-child{font-size:15px;margin-bottom:3px} table.ta td[data-l]::before{content:attr(data-l) ': ';color:var(--mut,#666);font-size:12.5px}}
+.chip.c-ok{background:var(--ok-50);border-color:#a5d6a7;color:var(--ok)}
+.chip.c-no{background:var(--no-50);border-color:#ef9a9a;color:var(--no)}
+.chip.c-mix{background:var(--blue-50);border-color:#a9c6e8;color:var(--navy)}
+.chip.c-b{outline:2px solid var(--ok);outline-offset:1px}
+.chip.c-t{outline:2px solid var(--no);outline-offset:1px}
+.lvl{margin-top:12px;scroll-margin-top:calc(var(--hh) + var(--th) + 96px)}
+.lvh{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none;border-bottom:1px solid transparent}
+.lvl.open .lvh{border-bottom-color:var(--line)}
+.lvh .t{font-weight:800;color:var(--navy);font-size:16px}
+.lvh .cr{font-size:12px;color:var(--mut)}
+.lvh .st{margin-left:auto;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:#eef0f5;color:var(--mut);white-space:nowrap}
+.st.ok{background:var(--ok-50);color:var(--ok)} .st.no{background:var(--no-50);color:var(--no)} .st.mix{background:var(--blue-50);color:var(--navy)}
+.tag{font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;letter-spacing:.3px}
+.tag.b{background:var(--ok);color:#fff} .tag.t{background:var(--no);color:#fff}
+.car{transition:transform .15s;color:var(--mut)} .lvl.open .car{transform:rotate(90deg)}
+.lvb{display:none} .lvl.open .lvb{display:block}
+.acts{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px 4px}
+.it{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 14px;border-top:1px solid #f0f2f6}
+.it .n{font-weight:800;color:var(--blue);text-align:center}
+.it .nm{font-weight:600}
+.it .cr2{font-size:12px;color:var(--mut)}
+.it .lk{font-size:11px;color:var(--blue);font-weight:600}
+.ctl{display:flex;gap:6px;align-items:center}
+.num{width:70px;border:1px solid var(--line);border-radius:9px;padding:7px 8px;text-align:center;font-size:15px;min-height:40px;background:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;width:44px;height:40px;cursor:pointer;font-weight:800;font-size:16px;color:#9aa3b8}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on.y{background:var(--ok);color:#fff}
+.seg button.on.x{background:var(--no);color:#fff}
+.it.ps{background:var(--amber-50)}
+.it.ps .n{color:var(--amber);font-size:11px}
+.sust{margin-top:4px;font-size:12px;color:var(--ink2);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sust select{border:1px solid var(--line);border-radius:7px;padding:3px 6px;font-size:12.5px;background:#fff}
+.it.sub .nm{text-decoration:line-through;color:var(--mut)}
+.res{position:sticky;top:calc(var(--hh) + var(--th) + 14px)}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px}
+.kpi{background:var(--bg);border-radius:12px;padding:10px 12px}
+.kpi .l{font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.kpi .v{font-size:26px;font-weight:800;color:var(--navy);line-height:1.15}
+.kpi .s{font-size:12px;color:var(--ink2)}
+.kpi.ci{background:var(--navy);color:#fff}
+.kpi.ci .l,.kpi.ci .s{color:rgba(255,255,255,.8)} .kpi.ci .v{color:#fff;font-size:34px}
+.rows{padding:0 16px 8px}
+.rw{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #f0f2f6;font-size:14px}
+.rw span:first-child{color:var(--mut)} .rw b{text-align:right}
+.cat{margin:4px 16px 12px;padding:10px 12px;border-radius:10px;background:var(--blue-50);color:var(--navy);font-weight:800;text-align:center}
+.cat.none{background:var(--warn-50);color:var(--warn);font-weight:700;font-size:13px}
+.av{margin:0 16px 14px;padding:0;list-style:none}
+.av li{background:var(--warn-50);color:var(--warn);border-radius:9px;padding:8px 10px;font-size:12.5px;margin-top:6px}
+table.sum{width:100%;border-collapse:collapse;font-size:13px}
+table.sum th,table.sum td{padding:5px 6px;border-bottom:1px solid #eef0f5;text-align:center}
+table.sum th:first-child,table.sum td:first-child{text-align:left}
+table.sum thead th{color:var(--mut);font-size:11.5px;text-transform:uppercase}
+table.sum tfoot td{font-weight:800;border-top:2px solid var(--navy)}
+.note{font-size:12px;color:var(--mut);padding:0 16px 14px}
+.lnk{border:0;background:none;color:var(--s1);font-weight:700;cursor:pointer;padding:0;font-size:13px}
+/* resultados */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{background:#fff;border:1px solid #e9ecf3;border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px}
+.tile .l{font-size:12.5px;color:var(--mut);font-weight:600}
+.tile .v{font-size:28px;font-weight:700;color:var(--ink);line-height:1.2;margin-top:2px}
+.tile .s{font-size:12.5px;color:var(--mut)}
+.tile.hero{background:var(--navy);border-color:var(--navy)}
+.tile.hero .l,.tile.hero .s{color:rgba(255,255,255,.82)} .tile.hero .v{color:#fff;font-size:48px;line-height:1.05}
+.tile .v.txt{font-size:20px;line-height:1.25}
+.empty{padding:28px 18px;text-align:center;color:var(--mut)}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{padding:8px 10px;border-bottom:1px solid #eef0f5;text-align:left;vertical-align:top}
+table.t th{color:var(--mut);font-weight:600;width:46%}
+table.t td{font-variant-numeric:tabular-nums}
+table.conv{width:100%;border-collapse:collapse;font-size:14px}
+table.conv th,table.conv td{padding:7px 10px;border-bottom:1px solid #eef0f5;text-align:left}
+table.conv thead th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
+table.conv tr.hit td{background:var(--blue-50);font-weight:800;color:var(--navy)}
+table.conv tr.hit td:first-child{box-shadow:inset 4px 0 0 var(--s1)}
+table.conv tr.dim td{color:var(--mut);font-style:italic}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lst{margin:0;padding:0;list-style:none}
+.lst li{padding:7px 0;border-top:1px solid #f0f2f6;font-size:14px}
+.lst li:first-child{border-top:0}
+.lst li b{color:var(--navy)}
+.interp{width:100%;min-height:340px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.55;resize:vertical;background:#fff}
+.irow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.stale{background:var(--warn-50);color:var(--warn);border-radius:9px;padding:8px 10px;font-size:13px;margin-bottom:10px}
+/* gráficos */
+.chart{width:100%;overflow:visible}
+.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mut);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px}
+.lk2{display:inline-block;width:16px;height:2px;border-radius:1px}
+details.tv{margin-top:10px;font-size:13.5px}
+details.tv summary{cursor:pointer;color:var(--s1);font-weight:700}
+details.tv table{margin-top:8px}
+.tip{position:fixed;z-index:80;pointer-events:none;background:#191919;color:#fff;border-radius:8px;padding:7px 10px;font-size:12.5px;line-height:1.35;max-width:260px;box-shadow:0 6px 18px rgba(0,0,0,.2);opacity:0;transition:opacity .08s}
+.tip.on{opacity:1}
+[data-tip]{cursor:default}
+[data-tip]:focus{outline:none}
+[data-tip]:focus-visible .hl{stroke:#191919;stroke-width:2}
+.hl{fill:transparent}
+g.bar:hover .hl,g.bar:focus .hl{fill:rgba(37,125,224,.07)}
+.areaswitch{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:10px;padding:10px 12px;font-size:13.5px;color:var(--ink2)}
+.meters{display:grid;gap:10px}
+.mt{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:14px}
+.mt .nm{font-weight:600}
+.mt .nm small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.mt .tr{height:8px;border-radius:4px;background:var(--s1-track);position:relative;overflow:hidden}
+.mt .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--s1);border-radius:4px}
+.mt .fg{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* informe en pantalla */
+.infbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.hint{font-size:12.5px;color:var(--mut);margin:0 0 14px}
+.paper{background:#fff;max-width:820px;margin:0 auto;padding:34px 38px;box-shadow:0 2px 6px rgba(0,0,0,.08),0 12px 40px rgba(20,33,61,.10);border-radius:6px}
+
+/* pasos de la aplicación */
+.stp{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.stp .num{border:0;border-radius:0;width:52px;min-height:40px;padding:6px 2px;-moz-appearance:textfield}
+.stp .num::-webkit-outer-spin-button,.stp .num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.pm{border:0;background:#f1f4f9;color:var(--navy);font-size:20px;font-weight:700;width:40px;cursor:pointer;line-height:1}
+.pm:active{background:#dfe8f6}
+.chip.c-ini{box-shadow:inset 0 -3px 0 var(--s1)}
+.tag.i{background:var(--blue-50);color:var(--navy);border:1px solid #a9c6e8}
+.ecline .ini{margin-top:6px;font-size:13px;color:var(--ink2)}
+.guia{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:14px;color:var(--ink2)}
+.guia span{flex:1 1 260px;min-width:0}
+.guia.g-bajar,.guia.g-falta{border-color:#e9c46a;background:#fff8e6}
+.guia.g-fin{border-color:#a5d6a7;background:var(--ok-50);color:#0b4d16;font-weight:600}
+.lvnav .fin{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-top:4px;padding:10px 12px;border-radius:10px;background:var(--ok-50);color:#0b4d16;font-size:14px}
+.mg{display:none}
+.lvnav.es-techo .sig{visibility:hidden}
+/* móvil */
+.mbar{display:none}
+@media (max-width:900px){
+  .top{position:static}
+  .tabs{top:0;justify-content:space-between;padding:0}
+  .tab{flex:1;padding:12px 4px 10px;font-size:13.5px}
+  .wrap{grid-template-columns:1fr;padding:12px 10px 96px}
+  .inner{padding:12px 10px 96px}
+  .nav{position:static;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:12px 0 8px;scroll-margin-top:calc(var(--th) + 4px)}
+  .chip{padding:10px 2px;font-size:14px}
+  .lvnav .up{display:inline-flex}
+  .res{position:static}
+  .lvl{scroll-margin-top:calc(var(--th) + 8px)}
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--navy);color:#fff;padding:10px 14px calc(10px + env(safe-area-inset-bottom));gap:14px;align-items:center;box-shadow:0 -4px 14px rgba(0,0,0,.18)}
+  .mbar div{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+  .mbar small{font-size:10.5px;opacity:.75;text-transform:uppercase;letter-spacing:.4px}
+  .mbar b{font-size:18px}
+  .mbar .btn{margin-left:auto;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+  .mbar{flex-wrap:wrap;row-gap:6px}
+  .mbar .mg{display:block;flex:0 0 100%;font-size:12.5px;line-height:1.3;opacity:.95;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.18)}
+  .mbar .mg.g-fin{color:#b9f0c2;font-weight:700} .mbar .mg.g-bajar,.mbar .mg.g-falta{color:#ffe08a}
+  .mbar #mVer.lista{background:#0aac23;border-color:#0aac23;font-weight:800}
+  .wrap{padding-bottom:140px}
+  body[data-tab]:not([data-tab="pReg"]) .mbar{display:none}
+  body[data-tab]:not([data-tab="pReg"]) .inner{padding-bottom:28px}
+  .brand span{display:none}
+  .top{padding:8px 10px}
+  .top .btn{padding:6px 9px;min-height:34px;font-size:13px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .tile.hero .v{font-size:40px}
+  .two{grid-template-columns:1fr}
+  .mt{grid-template-columns:minmax(0,1fr) 60px}
+  .mt .tr{grid-column:1/-1;grid-row:2}
+  .paper{padding:18px 14px;border-radius:0}
+}
+@media (max-width:520px){
+  .it{grid-template-columns:22px minmax(0,1fr)}
+  .it .ctl{grid-column:2;justify-content:flex-start}
+}
+/* modales */
+.mod{position:fixed;inset:0;background:rgba(20,33,61,.45);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+.mod.on{display:flex}
+.mod .box{background:#fff;border-radius:16px;max-width:560px;width:100%;max-height:80vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.mod .box h3{margin:0;padding:14px 16px;border-bottom:1px solid var(--line);color:var(--navy);display:flex;align-items:center;font-size:16px}
+.mod .box h3 .btn{margin-left:auto}
+.pl{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid #f0f2f6}
+.pl div{flex:1;min-width:0} .pl small{color:var(--mut)}
+.cfm{padding:18px 16px 6px;font-size:15px}
+.cfmb{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 16px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:90;opacity:0;transition:opacity .2s;pointer-events:none;max-width:92vw;text-align:center}
+.toast.on{opacity:1}
+@media (max-width:900px){.toast{bottom:90px}}
+@media print{
+  @page{size:A4;margin:14mm}
+  html,body{background:#fff}
+  .top,.tabs,.banner,.mbar,.mod,.toast,.tip,.infbar,.hint,#pReg,#pRes,#pPer{display:none!important}
+  #pInf{display:block!important}
+  #pInf .inner{max-width:none;padding:0;margin:0}
+  .paper{box-shadow:none;border-radius:0;padding:0;max-width:none}
+}
+</style>
+<style id="infCSS">
+.inf{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#191919;font-size:10.5pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.inf h1{font-size:17pt;margin:0;color:#1f3864;line-height:1.2}
+.inf .sub{color:#555;font-size:10pt;margin:3px 0 12px}
+.inf h4{font-size:11pt;color:#1f3864;margin:16px 0 7px;border-bottom:1.5px solid #2e75b6;padding-bottom:3px;break-after:avoid;page-break-after:avoid}
+.inf table{width:100%;border-collapse:collapse;font-size:9.5pt}
+.inf td,.inf th{border:1px solid #c9cfdb;padding:4px 6px;vertical-align:top;text-align:left}
+.inf th{background:#eaf1fb}
+.inf .kp{display:flex;gap:8px;margin:6px 0}
+.inf .kp div{flex:1;border:1px solid #c9cfdb;border-radius:6px;padding:6px 8px}
+.inf .kp small{display:block;color:#666;font-size:8pt;text-transform:uppercase}
+.inf .kp b{font-size:14pt;color:#1f3864}
+.inf .kp .hero{background:#1f3864;border-color:#1f3864}
+.inf .kp .hero small{color:rgba(255,255,255,.85)} .inf .kp .hero b{color:#fff;font-size:18pt}
+.inf .ok{color:#0a7d1d;font-weight:700} .inf .no{color:#c62828;font-weight:700}
+.inf p{margin:0 0 7px;text-align:justify}
+.inf .blk{break-inside:avoid;page-break-inside:avoid}
+.inf .cap{font-size:8.5pt;color:#666;margin-top:3px}
+.inf .firma{margin-top:40px;display:flex;justify-content:flex-end}
+.inf .firma div{border-top:1px solid #333;width:240px;text-align:center;padding-top:4px;font-size:9.5pt}
+.inf .foot{margin-top:14px;font-size:8.5pt;color:#666}
+.inf svg{display:block;width:100%;height:auto}
+.inf .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:8.5pt;color:#666;margin-top:4px}
+.inf .legend span{display:inline-flex;align-items:center;gap:5px}
+.inf .sw{display:inline-block;width:10px;height:10px;border-radius:2px}
+.inf .lk2{display:inline-block;width:14px;height:2px}
+.inf .mtr{display:grid;grid-template-columns:200px 1fr 70px;gap:8px;align-items:center;font-size:9.5pt;margin:3px 0}
+.inf .mtr .tr{height:7px;border-radius:4px;background:#e6effb;position:relative;overflow:hidden}
+.inf .mtr .tr i{position:absolute;left:0;top:0;bottom:0;background:#257de0;border-radius:4px}
+.inf .mtr .fg{text-align:right}
+.inf .agw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.inf .hl{fill:transparent}
+.inf table.ta th{background:#eaf1fb;font-size:8.5pt} .inf table.ta td{font-size:9pt} .inf .mut{color:#666}
+@media (max-width:600px){.inf .mtr{grid-template-columns:minmax(0,1fr) 60px;gap:2px 8px;margin:6px 0}.inf .mtr .tr{grid-column:1/-1;grid-row:2}.inf .kp{flex-wrap:wrap}.inf .kp div{flex:1 1 40%}}
+@media print{.inf .agw{overflow:visible}}
+/* rejilla del perfil por áreas (pantalla e informe) */
+table.ag{border-collapse:collapse;font-size:12px;min-width:640px;width:100%;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.ag th,table.ag td{border:1px solid #dfe3ec;padding:3px 2px;text-align:center;vertical-align:top}
+table.ag thead th{background:#1f3864;color:#fff;font-size:11px;font-weight:700;padding:5px 2px;white-space:nowrap}
+table.ag tbody th{background:#eaf1fb;color:#1f3864;font-size:11.5px;text-align:left;padding:5px 7px;width:128px;font-weight:700}
+table.ag td{min-width:26px}
+table.ag td.asum{background:#f1f2f5}
+table.ag td.bas{background:linear-gradient(90deg,transparent calc(50% - 1px),#dc3c3d calc(50% - 1px),#dc3c3d calc(50% + 1px),transparent calc(50% + 1px)),#f1f2f5}
+table.ag thead th.bas{background:#dc3c3d}
+.inf table.ag{font-size:8pt;min-width:0} .inf table.ag thead th{font-size:7.5pt;padding:3px 1px;background:#1f3864} .inf table.ag thead th.bas{background:#dc3c3d}
+.inf table.ag tbody th{font-size:8pt;width:110px;padding:3px 5px;background:#eaf1fb} .inf table.ag td{min-width:0;padding:2px 1px;border:1px solid #dfe3ec}
+.ch{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;padding:0 3px;margin:1px;font-size:11px;font-weight:700;line-height:1;position:relative;z-index:1}
+.ch.ok{border:2px solid #0aac23;background:#e9f7ec;color:#0b4d16}
+.ch.no{color:#191919;background:#fff}
+.ch.na{color:#b4b9c4;background:transparent;font-weight:600}
+.ch.as{color:#8b919d;background:#f1f2f5;font-weight:600}
+td.bas .ch.as{background:#fff}
+.inf .ch{min-width:15px;height:15px;font-size:7.5pt;border-radius:8px;margin:0}
+.inf .ch.ok{border-width:1.5px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>Stanford-Binet · Forma L-M</b><span>Calificador: edad mental, CI de razón, interpretación y perfil</span></div>
+  <div class="tb">
+    <button class="btn" id="bNuevo" title="Nuevo protocolo">＋ Nuevo</button>
+    <button class="btn" id="bGuardar" title="Guardar en este dispositivo">💾 Guardar</button>
+    <button class="btn" id="bAbrir" title="Abrir un protocolo guardado">📂 Abrir</button>
+  </div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Secciones">
+  <button class="tab" role="tab" data-tab="pReg" aria-selected="true">Registro</button>
+  <button class="tab" role="tab" data-tab="pRes" aria-selected="false">Resultados</button>
+  <button class="tab" role="tab" data-tab="pPer" aria-selected="false">Perfil</button>
+  <button class="tab" role="tab" data-tab="pInf" aria-selected="false">Informe</button>
+</nav>
+<div class="banner" id="banner" hidden><span id="bannerTxt"></span><button id="bannerX" aria-label="Cerrar aviso">×</button></div>
+
+<main class="wrap panel" id="pReg">
+  <section>
+    <div class="card">
+      <h2>Datos del evaluado</h2>
+      <div class="pad">
+        <div class="grid">
+          <label class="f" style="grid-column:1/-1">Nombre<input id="dNombre" autocomplete="off"></label>
+          <label class="f">Sexo<select id="dSexo"><option value=""></option><option>Masculino</option><option>Femenino</option></select></label>
+          <label class="f">Instrucción<input id="dInstr" autocomplete="off"></label>
+          <label class="f">Examinador<input id="dExam" autocomplete="off"></label>
+          <label class="f">Fecha de nacimiento<input type="date" id="dNac"></label>
+          <label class="f">Fecha de la prueba<input type="date" id="dEval"></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="dRed"> Contar 15 días o más como un mes completo</label>
+        <div class="ecline" id="ecLine">Ingresa las fechas para calcular la edad cronológica.</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Niveles"></nav>
+    <div class="navley" aria-hidden="true"><span><i style="background:var(--ok-50);border-color:#a5d6a7"></i>todas aprobadas</span><span><i style="background:var(--blue-50);border-color:#a9c6e8"></i>algunas</span><span><i style="background:var(--no-50);border-color:#ef9a9a"></i>ninguna</span><span><i style="outline:2px solid var(--ok);outline-offset:1px"></i>basal</span><span><i style="outline:2px solid var(--no);outline-offset:1px"></i>techo</span><span><i style="box-shadow:inset 0 -3px 0 var(--s1)"></i>inicio sugerido</span></div>
+    <div class="guia" id="guia" role="status" aria-live="polite"></div>
+    <div id="niveles"></div>
+    <div class="card" style="margin-top:12px">
+      <h2>Observaciones</h2>
+      <div class="pad"><label class="f"><textarea id="dObs" rows="4" placeholder="Conducta durante la prueba, rapport, condiciones de aplicación…"></textarea></label></div>
+    </div>
+  </section>
+  <aside class="res">
+    <div class="card">
+      <h2>Resultados</h2>
+      <div class="big">
+        <div class="kpi"><div class="l">Edad mental</div><div class="v" id="rEM">—</div><div class="s" id="rEMl">&nbsp;</div></div>
+        <div class="kpi ci"><div class="l">CI</div><div class="v" id="rCI">—</div><div class="s" id="rCIs">&nbsp;</div></div>
+      </div>
+      <div class="cat none" id="rCat">Registra las pruebas para obtener la categoría</div>
+      <div class="rows">
+        <div class="rw"><span>Edad cronológica</span><b id="rEC">—</b></div>
+        <div class="rw"><span>EC usada como divisor</span><b id="rECc">—</b></div>
+        <div class="rw"><span>Edad basal</span><b id="rBas">—</b></div>
+        <div class="rw"><span>Edad techo</span><b id="rTec">—</b></div>
+        <div class="rw"><span>Meses de crédito</span><b id="rCred">—</b></div>
+      </div>
+      <ul class="av" id="rAv"></ul>
+      <div class="note"><button class="lnk" data-go-tab="pRes">Ver resultados e interpretación →</button></div>
+    </div>
+    <div class="card">
+      <h2>Sumario</h2>
+      <div class="pad" style="padding-top:6px"><table class="sum" id="sum"></table></div>
+      <div class="note">CI = EM ÷ EC × 100, redondeado (,5 hacia arriba). Entre 13-1 y 15-11 se usa la EC corregida del manual; desde 16-0 el divisor es 15-0. Coincide con los Cuadros de CI.</div>
+    </div>
+  </aside>
+</main>
+
+<main class="panel" id="pRes" hidden><div class="inner" id="resBody"></div></main>
+<main class="panel" id="pPer" hidden><div class="inner" id="perBody"></div></main>
+<main class="panel" id="pInf" hidden>
+  <div class="inner">
+    <div class="infbar">
+      <button class="btn pri" id="bPrint">🖨 Imprimir o guardar PDF</button>
+      <button class="btn" id="bDescInf">⬇ Descargar informe (.html)</button>
+      <button class="btn" id="bCopiar">📋 Copiar informe</button>
+      <label class="chk" style="margin:0 0 0 4px"><input type="checkbox" id="chkPruebas" checked> Incluir el detalle de pruebas</label>
+    </div>
+    <p class="hint">Para PDF, elige «Guardar como PDF» en el diálogo de impresión. Si el diálogo no se abre, el archivo está dentro de un visor que bloquea la impresión (por ejemplo, la vista previa de una app de mensajería o de Claude): ábrelo directamente en Chrome, Edge o Safari, o usa «Descargar informe». «Copiar informe» permite pegar el texto y las tablas en Word.</p>
+    <div class="paper"><section id="informe" class="inf"></section></div>
+  </div>
+</main>
+
+<div class="mbar"><span class="mg" id="mGuia" role="status"></span><div><small>EM</small><b id="mEM">—</b></div><div><small>CI</small><b id="mCI">—</b></div><div style="min-width:0"><small>Categoría</small><b id="mCat" style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw">—</b></div><button class="btn sm" id="mVer">Ver</button></div>
+
+<div class="mod" id="modAbrir"><div class="box">
+  <h3>Protocolos guardados <button class="btn sm" id="cerrarAbrir">Cerrar</button></h3>
+  <div id="lista"></div>
+  <div class="pad" style="border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn sm" id="bExport">⬇ Exportar todos (.json)</button>
+    <label class="btn sm" style="cursor:pointer">⬆ Importar .json<input type="file" id="fImport" accept=".json,application/json" hidden></label>
+  </div>
+</div></div>
+<div class="mod" id="modCfm"><div class="box" style="max-width:420px">
+  <div class="cfm" id="cfmTxt"></div>
+  <div class="cfmb"><button class="btn" id="cfmNo">Cancelar</button><button class="btn pri" id="cfmSi">Aceptar</button></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+/* ===== Motor de calificación Stanford-Binet Forma L-M (según manual digitalizado) ===== */
+// Cada prueba: [nombre, criterio(número|null), texto del criterio, grupo compartido|null, paso]
+const NIVELES = [
+ {id:'II', nombre:'Año II', base:24, cred:1, items:[
+  ['Tablero de formas (3 figuras)',1,'1 positivo (2 intentos)'],
+  ['Respuesta diferida',2,'2 positivas'],
+  ['Identificar las partes del cuerpo',4,'4 positivas','partes'],
+  ['Construcción de cubos: torre',null,'Torre de 4 o más cubos por imitación'],
+  ['Vocabulario de imágenes',3,'3 positivas','vocimg'],
+  ['Combinaciones de palabras',null,'Combina 2 o más palabras con propiedad']],
+  ps:['Identificar objetos por su nombre',5,'5 de 6 objetos']},
+ {id:'II-6', nombre:'Año II-6', base:30, cred:1, items:[
+  ['Identificación de objetos por su uso',3,'3 positivas'],
+  ['Identificar partes del cuerpo',6,'6 positivas','partes'],
+  ['Nombrar objetos',5,'5 positivas'],
+  ['Vocabulario de imágenes',8,'8 positivas','vocimg'],
+  ['Repetir dos dígitos',1,'1 serie correcta'],
+  ['Obedecer órdenes sencillas',2,'2 positivas']],
+  ps:['Tablero de formas invertido',2,'2 positivas']},
+ {id:'III', nombre:'Año III', base:36, cred:1, items:[
+  ['Ensartado de cuentas (2 min)',4,'4 cuentas'],
+  ['Vocabulario de imágenes',10,'10 positivas','vocimg'],
+  ['Construcción de cubos: puente',null,'Puente construido a la orden'],
+  ['Memoria de imágenes',1,'1 positivo'],
+  ['Copiar un círculo',1,'1 positivo'],
+  ['Dibujar una línea vertical',1,'1 positivo']],
+  ps:['Repetir 3 dígitos',1,'1 serie correcta']},
+ {id:'III-6', nombre:'Año III-6', base:42, cred:1, items:[
+  ['Comparación de pelotas',null,'3 de 3 ó 5 de 6 ensayos'],
+  ['Rompecabezas (paciencia): figuras',1,'1 positiva'],
+  ['Discriminación de figuras de animales',4,'4 positivas'],
+  ['Descripción de un grabado: nivel I',2,'2 positivas'],
+  ['Clasificación de botones (2 min)',null,'Sin error'],
+  ['Comprensión I',1,'1 positiva']],
+  ps:['Comparar dos palitos',null,'3 de 3 ó 5 de 6 ensayos']},
+ {id:'IV', nombre:'Año IV', base:48, cred:1, items:[
+  ['Vocabulario de imágenes',14,'14 positivas','vocimg'],
+  ['Nombrar objetos de memoria',2,'2 positivas'],
+  ['Analogías opuestas I',2,'2 positivas','anopI'],
+  ['Identificación de imágenes',3,'3 positivas','idimg'],
+  ['Discriminación de formas',8,'8 positivas'],
+  ['Comprensión II',2,'2 positivas']],
+  ps:['Memoria de frases I',1,'1 positiva, sin error']},
+ {id:'IV-6', nombre:'Año IV-6', base:54, cred:1, items:[
+  ['Comparaciones estéticas',3,'3 positivas'],
+  ['Analogías opuestas I',3,'3 positivas','anopI'],
+  ['Semejanzas y diferencias de figuras I',3,'3 positivas'],
+  ['Materiales',2,'2 positivas'],
+  ['Tres encargos',null,'Los 3 encargos, en orden'],
+  ['Comprensión III',1,'1 positivo']],
+  ps:['Identificación de imágenes',4,'4 positivas','idimg']},
+ {id:'V', nombre:'Año V', base:60, cred:1, items:[
+  ['Completamiento de un dibujo de hombre',2,'2 puntos'],
+  ['Doblado de papel: triángulo',null,'Triángulo (criterio amplio)'],
+  ['Definiciones',2,'2 positivas'],
+  ['Copiar un cuadrado',1,'1 positiva'],
+  ['Semejanzas y diferencias de figuras II',9,'9 positivas'],
+  ['Rompecabezas (paciencia): rectángulo dividido en dos',2,'2 de 3 ensayos']],
+  ps:['Nudo I',null,'Nudo que no se deshaga']},
+ {id:'VI', nombre:'Año VI', base:72, cred:2, items:[
+  ['Vocabulario',6,'6 positivas','voc'],
+  ['Diferencias',2,'2 positivas'],
+  ['Figuras incompletas',4,'4 positivas'],
+  ['Concepto de número',4,'4 positivas'],
+  ['Analogías opuestas III',3,'3 positivas · ítems distintos de VII-5'],
+  ['Recorrer un laberinto',2,'2 ensayos positivos']],
+  ps:['Descripción de un grabado: nivel II',2,'2 positivas']},
+ {id:'VII', nombre:'Año VII', base:84, cred:2, items:[
+  ['Figuras absurdas I',4,'4 positivas'],
+  ['Semejanzas entre dos cosas',2,'2 positivas'],
+  ['Copiar un rombo',1,'1 positiva'],
+  ['Comprensión IV',3,'3 positivas','compIV'],
+  ['Analogías opuestas III',2,'2 positivas · ítems distintos de VI-5'],
+  ['Repetir 5 dígitos',1,'1 serie correcta']],
+  ps:['Repetir 3 dígitos en orden inverso',1,'1 serie correcta']},
+ {id:'VIII', nombre:'Año VIII', base:96, cred:2, items:[
+  ['Vocabulario',8,'8 positivas','voc'],
+  ['Memoria de cuentos: El caballito travieso',5,'5 de 6 preguntas'],
+  ['Absurdos verbales I',3,'3 de 4'],
+  ['Semejanzas y diferencias I',3,'3 positivas'],
+  ['Comprensión IV',4,'4 positivas','compIV'],
+  ['Nombrar los días de la semana',null,'Orden correcto + 2 de 3 preguntas']],
+  ps:['Interpretación de situaciones I',2,'2 positivas']},
+ {id:'IX', nombre:'Año IX', base:108, cred:2, items:[
+  ['Recortado de papel I',1,'1 positiva','recI'],
+  ['Absurdos verbales II',3,'3 positivas','absII'],
+  ['Memoria de dibujos I (10")',1,'1 punto (o 2 dibujos con ½)','memdib',0.5],
+  ['Rimas',3,'3 positivas'],
+  ['Dar cambio',2,'2 positivas'],
+  ['Repetir cuatro cifras en orden inverso',1,'1 serie correcta']],
+  ps:['Semejanzas y diferencias II',4,'4 positivas']},
+ {id:'X', nombre:'Año X', base:120, cred:2, items:[
+  ['Vocabulario',11,'11 positivas','voc'],
+  ['Contar cubos',8,'8 positivas'],
+  ['Palabras abstractas I',2,'2 positivas','pabsI'],
+  ['Encontrar razones I',2,'2 positivas · ítems distintos de XI-PS'],
+  ['Nombrar palabras (1 min)',28,'28 palabras'],
+  ['Repetir 6 dígitos',1,'1 serie correcta']],
+  ps:['Absurdos verbales III',2,'2 positivas']},
+ {id:'XI', nombre:'Año XI', base:132, cred:2, items:[
+  ['Memoria de dibujos I (10")',1.5,'1½ puntos','memdib',0.5],
+  ['Absurdos verbales IV',2,'2 positivas'],
+  ['Palabras abstractas II',3,'3 positivas','pabsII'],
+  ['Memoria de frases II',1,'1 positiva, sin error'],
+  ['Copiar un ensartado de cuentas, de memoria (2 min)',null,'Ningún error'],
+  ['Semejanzas: tres cosas',3,'3 positivas']],
+  ps:['Encontrar razones I',2,'2 positivas (dos razones cada una) · ítems distintos de X-4']},
+ {id:'XII', nombre:'Año XII', base:144, cred:2, items:[
+  ['Vocabulario',14,'14 positivas','voc'],
+  ['Absurdos verbales II',4,'4 positivas','absII'],
+  ['Figuras absurdas II: la sombra',null,'Según modelos del manual'],
+  ['Repetir cinco dígitos en forma inversa',1,'1 serie correcta'],
+  ['Palabras abstractas I',3,'3 positivas','pabsI'],
+  ['Completamiento de frases (Minkus) (5 min)',3,'3 positivas','minkus']],
+  ps:['Memoria de dibujos II',null,'Según modelos del manual']},
+ {id:'XIII', nombre:'Año XIII', base:156, cred:2, items:[
+  ['Planear una búsqueda',null,'Según modelos del manual'],
+  ['Palabras abstractas II',4,'4 positivas','pabsII'],
+  ['Memoria de frases III',1,'1 positivo, sin error'],
+  ['Interpretación de hechos',2,'2 positivas'],
+  ['Frases en desorden',2,'2 positivas'],
+  ['Memoria de palabras',1,'1 positiva, sin error']],
+  ps:['Recortado de papel I',2,'2 positivas','recI']},
+ {id:'XIV', nombre:'Año XIV', base:168, cred:2, items:[
+  ['Vocabulario',16,'16 positivas','voc'],
+  ['Ingeniosidad (3 min por ensayo)',1,'1 positiva','ingen'],
+  ['Razonamiento I',1,'1 positiva'],
+  ['Inducción',null,'Regla aprehendida a la 6.ª hoja'],
+  ['Orientación: dirección I',3,'3 positivas','orientI'],
+  ['Semejanzas en opuestos',2,'2 positivas','semop']],
+  ps:['Palabras abstractas III',3,'3 positivas']},
+ {id:'AM', nombre:'Adulto Medio', base:184, cred:2, items:[
+  ['Vocabulario',20,'20 positivas','voc'],
+  ['Ingeniosidad (3 min por ensayo)',2,'2 positivas','ingen'],
+  ['Palabras abstractas IV',4,'4 positivas'],
+  ['Razonamiento aritmético (1 min c/u)',2,'2 positivas'],
+  ['Analogías opuestas IV',1,'1 positiva'],
+  ['Orientación: dirección I',4,'4 positivas','orientI'],
+  ['Refranes I',2,'2 positivas'],
+  ['Diferencias entre palabras abstractas',2,'2 positivas']],
+  ps:['Recortado de papel II',null,'Pliegues y cortes bien localizados']},
+ {id:'ASI', nombre:'Adulto Superior I', base:208, cred:4, items:[
+  ['Vocabulario',23,'23 positivas','voc'],
+  ['Problema de las cajas',3,'3 positivas'],
+  ['Completar frases (Minkus) (5 min)',3,'3 positivas','minkus'],
+  ['Repetir seis cifras en orden inverso',1,'1 serie correcta'],
+  ['Construir una frase I',2,'2 positivas'],
+  ['Semejanzas en opuestos',4,'4 positivas','semop']],
+  ps:['Semejanzas esenciales',2,'2 positivas']},
+ {id:'ASII', nombre:'Adulto Superior II', base:238, cred:5, items:[
+  ['Vocabulario',26,'26 positivas','voc'],
+  ['Encontrar razones II',2,'2 positivas'],
+  ['Refranes II',2,'2 positivas'],
+  ['Ingeniosidad (3 min por ensayo)',3,'3 positivas','ingen'],
+  ['Diferencias esenciales',3,'3 positivas'],
+  ['Repetir 8 cifras',1,'1 serie correcta']],
+  ps:['Clave I (3 min por clave)',1,'1 punto (o 2 con ½)',null,0.5]},
+ {id:'ASIII', nombre:'Adulto Superior III', base:274, cred:6, items:[
+  ['Vocabulario',30,'30 positivas','voc'],
+  ['Refranes III',2,'2 positivas'],
+  ['Analogías opuestas V',2,'2 positivas'],
+  ['Orientación: dirección II',2,'2 positivas'],
+  ['Razonamiento II (5 min)',null,'40½ cm (o 40 bien explicado)'],
+  ['Memoria de frases IV',null,'Ningún error']],
+  ps:['Recortado de papel III',null,'Dobleces y cortes bien localizados']}
+];
+// base = edad mental (meses) que se otorga si ese nivel es la edad basal.
+// Comprobado: II–XIV = edad del nivel; AM = 14-0 + 8×2; ASI = AM + 6×4; ASII = ASI + 6×5; ASIII = ASII + 6×6 = 22-10.
+
+const CATEGORIAS = [
+  [130, Infinity, 'Muy superior'], [120, 129, 'Superior'], [110, 119, 'Normal superior'],
+  [90, 109, 'Normal'], [86, 89, 'Normal bajo'], [68, 85, 'R. M. Fronterizo']];
+
+function ym(m){ m=Math.round(m); return Math.floor(m/12)+'-'+(m%12); }
+function ymLargo(m){ m=Math.round(m); const a=Math.floor(m/12), r=m%12; return a+(a===1?' año':' años')+(r?' '+r+(r===1?' mes':' meses'):''); }
+
+function edadCronologica(nac, eval_, redondear15){
+  // nac, eval_: 'YYYY-MM-DD'
+  if(!nac||!eval_) return null;
+  const [y1,m1,d1]=nac.split('-').map(Number), [y2,m2,d2]=eval_.split('-').map(Number);
+  let a=y2-y1, m=m2-m1, d=d2-d1;
+  if(d<0){ m-=1; d+= new Date(y2, m2-1, 0).getDate(); }
+  if(m<0){ a-=1; m+=12; }
+  if(a<0) return {error:'La fecha de evaluación es anterior a la de nacimiento.'};
+  let meses=a*12+m;
+  if(redondear15 && d>=15) meses+=1;
+  return {anios:a, meses:m, dias:d, total:meses};
+}
+
+function ecCorregida(ec){ // meses
+  if(ec<=156) return ec;
+  if(ec>=192) return 180;
+  return Math.round(156+(ec-156)*2/3);
+}
+function calcularCI(em, ec){
+  const ecc=ecCorregida(ec);
+  return {ci: Math.floor(em*100/ecc + 0.5 + 1e-9), ecc};
+}
+function categoria(ci){
+  for(const [lo,hi,n] of CATEGORIAS) if(ci>=lo && ci<=hi) return n;
+  return null;
+}
+
+/* estado: {II:{items:[true|false|null...], ps:true|false|null, psSust: índice|null}, ...} */
+function resultadoNivel(niv, st){
+  const items=(st&&st.items)?st.items.slice():niv.items.map(()=>null);
+  if(st && st.psSust!=null && st.psSust!=='' && st.ps!=null){ items[+st.psSust]=st.ps; }
+  const n=niv.items.length;
+  const aprob=items.filter(v=>v===true).length, fall=items.filter(v=>v===false).length, nulos=items.filter(v=>v==null).length;
+  // Marcas propias: pruebas que no se comparten con otros niveles. Las compartidas se copian solas desde otro
+  // nivel al escribir el número de respuestas, así que por sí solas no indican que el nivel se haya aplicado.
+  let propios=0; niv.items.forEach((it,j)=>{ if(!it[3] && st && st.items && st.items[j]!=null) propios++; });
+  if(st && st.ps!=null && !niv.ps[3]) propios++;
+  const completo=aprob===n, todoFallado=fall===n;
+  return {items, aprob, fall, nulos, n, aplicado: nulos<n, completo, todoFallado, propios, tocado: completo||todoFallado||propios>0};
+}
+
+function calificar(estado){
+  const R=NIVELES.map(nv=>resultadoNivel(nv, estado[nv.id]));
+  const avisos=[];
+  const primero=R.findIndex(r=>r.tocado);
+  if(primero<0) return {ok:false, avisos:['Aún no hay pruebas registradas.'], R, primero:-1};
+  // Edad basal: nivel más alto de la serie continua de niveles completos, empezando por el primero aplicado
+  // (los niveles inferiores al primero aplicado se asumen aprobados).
+  let basal=-1;
+  for(let i=primero;i<R.length;i++){ if(R[i].completo) basal=i; else break; }
+  if(basal<0){
+    if(primero===0) avisos.push('No aprobó todas las pruebas del Año II: la edad basal no puede establecerse (la edad mental está por debajo del inicio de la escala).');
+    else avisos.push('Edad basal no establecida: el primer nivel aplicado ('+NIVELES[primero].nombre+') no está completo. Aplique niveles inferiores hasta que apruebe todas las pruebas de un nivel.');
+    return {ok:false, avisos, R, primero};
+  }
+  // Edad techo: primer nivel por encima de la basal con todas las pruebas falladas
+  let techo=-1;
+  for(let i=basal+1;i<R.length;i++){ if(R[i].todoFallado){ techo=i; break; } }
+  const limite = techo>=0 ? techo : R.length-1;
+  let creditos=0; const detalle=[];
+  for(let i=basal+1;i<=limite;i++){
+    const r=R[i], nv=NIVELES[i];
+    if(!r.aplicado){ avisos.push(nv.nombre+' no fue aplicado y está entre la basal y el techo.'); }
+    else if(r.nulos>0){ avisos.push(nv.nombre+': '+r.nulos+' prueba(s) sin registrar (se cuentan como no aprobadas).'); }
+    const m=r.aprob*nv.cred; creditos+=m; detalle.push({nivel:nv, aprob:r.aprob, cred:nv.cred, meses:m});
+  }
+  if(techo<0 && basal<R.length-1){
+    const ult=R[R.length-1];
+    if(!ult.aplicado || !ult.todoFallado) avisos.push('Edad techo no alcanzada: ningún nivel por encima de la basal tiene todas las pruebas falladas. Siga aplicando niveles superiores (salvo que ya llegó al Adulto Superior III).');
+  }
+  for(let i=limite+1;i<R.length;i++) if(R[i].tocado && R[i].aprob>0){ avisos.push('Hay pruebas aprobadas por encima de la edad techo ('+NIVELES[i].nombre+'): no se suman.'); break; }
+  for(let i=primero;i<basal;i++){ if(!R[i].completo) avisos.push(NIVELES[i].nombre+' incompleto bajo la basal.'); }
+  const em=NIVELES[basal].base+creditos;
+  return {ok:true, R, basal, techo, primero, creditos, detalle, em, avisos};
+}
+
+
+
+/* ===== Perfil por áreas: hoja "Perfil de resultados" del protocolo (clasificación de Valett adaptada) ===== */
+const AREAS = [
+  {id:'GC', nombre:'Comprensión general', def:'La habilidad para conceptualizar e integrar componentes dentro de una relación total significativa.'},
+  {id:'VM', nombre:'Habilidad visomotora', def:'La habilidad para manipular materiales en la solución de situaciones problema que generalmente requieren integración de habilidades visuales y motoras.'},
+  {id:'RA', nombre:'Razonamiento aritmético', def:'Habilidad para hacer asociaciones numéricas apropiadas, que tienen relación con abstracciones mentales en la resolución de situaciones problema.'},
+  {id:'MC', nombre:'Memoria y concentración', def:'Habilidad para atender y retener; requiere motivación y atención. Generalmente mide el grado de retención de varios ítems.'},
+  {id:'VF', nombre:'Vocabulario y fluencia verbal', def:'Habilidad para usar correctamente palabras en asociación con material concreto o abstracto; la comprensión de palabras y conceptos verbales, y la cantidad y calidad de la expresión verbal.'},
+  {id:'JR', nombre:'Juicio y razonamiento', def:'Habilidad para comprender y responder apropiadamente a situaciones específicas que requieren discriminación, comparación y juicio en adaptación.'}
+];
+// Áreas de cada prueba [prueba 1..n] y de la prueba suplementaria (ps), según la hoja del protocolo,
+// con correcciones: las marcas de razonamiento de VII-4 y X-5 estaban desplazadas una columna (corresponden a VI-4 y IX-5),
+// VII-4 Comprensión IV pasa a GC (misma prueba que VIII-5) y AS III-4 Orientación II (decía "A") va a JR como Orientación I.
+// Validez: Wikoff (1971, J. School Psychology 9(3), 329-337), 366 protocolos: un solo factor general; sin validez factorial.
+const PERFIL = {
+  'II':   {items:[['VM'],['GC','MC'],['GC'],['VM'],['VF'],['VF']], ps:['VF']},
+  'II-6': {items:[['JR'],['GC'],['VF'],['VF'],['MC'],['GC']], ps:['VM']},
+  'III':  {items:[['VM'],['VF'],['VM'],['MC'],['VM'],['VM']], ps:['MC']},
+  'III-6':{items:[['JR'],['JR'],['JR'],['VF'],['VM'],['GC']], ps:['JR']},
+  'IV':   {items:[['VF'],['MC'],['JR'],['GC'],['JR'],['GC']], ps:['MC']},
+  'IV-6': {items:[['JR'],['JR'],['JR'],['GC'],['MC'],['GC']], ps:['GC']},
+  'V':    {items:[['VM'],['VM'],['VF'],['VM'],['JR'],['JR']], ps:['VM']},
+  'VI':   {items:[['VF'],['JR'],['JR'],['RA'],['JR'],['VM']], ps:['JR']},
+  'VII':  {items:[['JR'],['GC'],['VM'],['GC'],['JR'],['MC']], ps:['MC']},
+  'VIII': {items:[['VF'],['MC'],['JR'],['GC'],['GC'],['MC']], ps:['GC']},
+  'IX':   {items:[['VM'],['JR'],['MC'],['VF'],['RA'],['MC']], ps:['GC']},
+  'X':    {items:[['VF'],['VM'],['VF'],['JR'],['VF'],['MC']], ps:['JR']},
+  'XI':   {items:[['MC'],['JR'],['VF'],['MC'],['MC'],['GC']], ps:['JR']},
+  'XII':  {items:[['VF'],['JR'],['GC'],['MC'],['VF'],['VF']], ps:['MC']},
+  'XIII': {items:[['JR'],['VF'],['MC'],['JR'],['VF'],['MC']], ps:['VM']},
+  'XIV':  {items:[['VF'],['RA'],['JR'],['RA'],['JR'],['GC']], ps:['VF']},
+  'AM':   {items:[['VF'],['RA'],['VF'],['RA'],['JR'],['JR'],['GC'],['JR']], ps:['VM']},
+  'ASI':  {items:[['VF'],['RA'],['VF'],['MC'],['VF'],['GC']], ps:['GC']},
+  'ASII': {items:[['VF'],['JR'],['GC'],['RA'],['GC'],['MC']], ps:['JR']},
+  'ASIII':{items:[['VF'],['GC'],['JR'],['JR'],['RA'],['MC']], ps:['VM']}
+};
+
+const RANGOS_CAT = {'Muy superior':'130 o más','Superior':'120 a 129','Normal superior':'110 a 119','Normal':'90 a 109','Normal bajo':'86 a 89','R. M. Fronterizo':'68 a 85'};
+
+// Posición (índice fraccionario de nivel) de una edad en meses, para los gráficos
+function posicionEdad(m){
+  const b=NIVELES.map(n=>n.base);
+  if(m<=b[0]) return 0 - Math.min(0.5,(b[0]-m)/12);
+  for(let i=0;i<b.length-1;i++) if(m>=b[i] && m<=b[i+1]) return i + (m-b[i])/(b[i+1]-b[i]);
+  return b.length-1 + Math.min(0.5,(m-b[b.length-1])/36);
+}
+
+function nombreLimpio(t){ return t.replace(/\s*\((?:[^()]*\bmin\b[^()]*|\d+")\)/g,'').trim(); }
+function listaNiveles(arr){ // ['Año IV','Año V'] -> 'Año IV y Año V'
+  if(arr.length<=1) return arr.join('');
+  return arr.slice(0,-1).join(', ')+' y '+arr[arr.length-1];
+}
+function mesesTexto(m){ m=Math.abs(Math.round(m)); const a=Math.floor(m/12), r=m%12;
+  if(a===0) return r+(r===1?' mes':' meses');
+  return a+(a===1?' año':' años')+(r?' y '+r+(r===1?' mes':' meses'):''); }
+
+/* Análisis completo: cálculo + datos para interpretación y perfiles */
+function analizar(estado, ec){
+  const r=calificar(estado);
+  const A={r, ec, ok:r.ok, avisos:[...(r.avisos||[])]};
+  if(ec && ec.error) A.avisos.unshift(ec.error);
+  const ecOK = ec && !ec.error && ec.total>0;
+  if(ecOK && ec.total<24) A.avisos.unshift('La edad cronológica es menor de 2-0: fuera del rango de los Cuadros de CI.');
+  if(r.ok){
+    A.em=r.em;
+    A.limite = r.techo>=0 ? r.techo : (()=>{ let u=r.basal; r.R.forEach((x,i)=>{ if(x.aplicado && i>r.basal) u=i; }); return u; })();
+    A.zona=[]; for(let i=r.basal+1;i<=A.limite;i++) A.zona.push({i, aprob:r.R[i].aprob, n:r.R[i].n, aplicado:r.R[i].aplicado});
+    A.nivelesConAciertos = A.zona.filter(z=>z.aprob>0).map(z=>z.i);
+  }
+  if(r.ok && ecOK){
+    const c=calcularCI(r.em, ec.total); A.ci=c.ci; A.ecc=c.ecc; A.corregida = c.ecc!==ec.total;
+    A.cat=categoria(c.ci); A.rango=A.cat?RANGOS_CAT[A.cat]:null; A.dif=r.em-c.ecc;
+    if(c.ci<30||c.ci>170) A.avisos.push('El CI ('+c.ci+') está fuera del rango de los Cuadros de CI del manual (30–170).');
+    // pruebas sobre / bajo la edad
+    A.sobre=[]; A.bajo=[];
+    NIVELES.forEach((n,i)=>{ const R=r.R[i]; if(!R.aplicado) return;
+      const st=estado[n.id]||{}; const sust=(st.psSust!=null&&st.psSust!=='')?+st.psSust:null;
+      const nombres=(cond)=>{ const out=[]; n.items.forEach((it,j)=>{ const v=(sust===j)?st.ps:R.items[j]; if(v===cond) out.push(nombreLimpio(sust===j? n.ps[0]+' (suplementaria)' : it[0])); }); return out; };
+      if(n.base>c.ecc){ const p=nombres(true); if(p.length) A.sobre.push({i, pruebas:p, todas:p.length===n.items.length}); }
+      else { const f=nombres(false); if(f.length) A.bajo.push({i, pruebas:f, todas:f.length===n.items.length}); }
+    });
+  }
+  // Perfil por áreas (zona por encima de la edad basal)
+  if(r.ok){
+    const acc={}; AREAS.forEach(a=>acc[a.id]={aprob:0, aplic:0, max:-1});
+    NIVELES.forEach((n,i)=>{ const st=estado[n.id]||{}; const P=PERFIL[n.id]; const sust=(st.psSust!=null&&st.psSust!=='')?+st.psSust:null;
+      const cuenta=(areas,v)=>{ if(v==null || i<=r.basal || i>A.limite) return; areas.forEach(a=>{ acc[a].aplic++; if(v===true){ acc[a].aprob++; if(i>acc[a].max) acc[a].max=i; } }); };
+      n.items.forEach((_,j)=>{ if(sust===j) return; cuenta(P.items[j], (st.items||[])[j]); });
+      cuenta(P.ps, st.ps);
+    });
+    A.areas=AREAS.map(a=>({...a, ...acc[a.id], pct: acc[a.id].aplic? acc[a.id].aprob/acc[a.id].aplic : null}));
+
+    // Edad mental por área: nivel de edad más alto en que aprobó al menos una prueba del área.
+    // Las pruebas principales de la edad basal hacia abajo se cuentan como aprobadas (regla de la basal).
+    // La prueba suplementaria solo cuenta si se aplicó y se aprobó. Sobre la edad techo no se cuenta nada.
+    A.nivelEM = nivelDeEdad(r.em);
+    A.nivelEC = (A.ecc!=null) ? nivelDeEdad(A.ecc) : null;
+    A.areaEM = AREAS.map(a=>{
+      let best=-1, primero=-1; const aprob=[], fall=[];
+      NIVELES.forEach((n,i)=>{
+        const P=PERFIL[n.id], st=estado[n.id]||{}; const sust=(st.psSust!=null&&st.psSust!=='')?+st.psSust:null;
+        P.items.forEach((ar,j)=>{ if(!ar.includes(a.id)) return;
+          if(primero<0) primero=i;
+          if(i>A.limite || sust===j) return;
+          if(i<=r.basal){ if(i>best) best=i; return; }
+          const v=(st.items||[])[j]; if(v==null) return;
+          const it={i, nombre:nombreLimpio(n.items[j][0])};
+          if(v===true){ aprob.push(it); if(i>best) best=i; } else fall.push(it);
+        });
+        if(P.ps.includes(a.id)){ if(primero<0) primero=i;
+          const v=st.ps; if(i>A.limite || v==null) return;
+          if(i<=r.basal){ if(v===true && i>best) best=i; return; }
+          const it={i, nombre:nombreLimpio(n.ps[0])+' (PS)'};
+          if(v===true){ aprob.push(it); if(i>best) best=i; } else fall.push(it);
+        }
+      });
+      const o={...a, nivel:best, aprob, fall, aplicadas:aprob.length+fall.length, primero};
+      if(best>=0){
+        o.tipo='ok'; o.em=NIVELES[best].base; o.soloBasal = best<=r.basal;
+        o.relEM=Math.sign(best-A.nivelEM); o.difEM=o.em-r.em;
+        if(A.nivelEC!=null){ o.relEC=Math.sign(best-A.nivelEC); o.difEC=o.em-A.ecc; }
+      } else if(fall.length){
+        // No aprobó ninguna prueba aplicada del área y no hay pruebas del área de la basal hacia abajo
+        o.tipo='menor'; o.menorDe=NIVELES[Math.min(...fall.map(f=>f.i))].base;
+        if(A.nivelEC!=null && nivelDeEdad(o.menorDe)<=A.nivelEC) o.relEC=-1;
+      } else o.tipo='sin';
+      return o;
+    });
+  }
+  return A;
+}
+
+/* Nivel sugerido para empezar: el nivel cuya edad es igual o inmediatamente inferior a la EC (corregida si
+   supera los 13 años). Es solo orientativo: el manual (p. 12) pide empezar donde se espera que apruebe todo
+   con cierto esfuerzo, considerando también escolaridad y conducta, así que puede empezarse más abajo. */
+function nivelInicio(ec){ if(!ec || ec.error || !(ec.total>0)) return -1; return Math.max(0, nivelDeEdad(ecCorregida(ec.total))); }
+
+/* Siguiente paso de la aplicación: {tipo, txt, ir} con ir = índice del nivel a aplicar, o null */
+function guiaAplicacion(r, inicio){
+  if(!r || r.primero<0) return inicio>=0 ? {tipo:'inicio', txt:`Empieza en el ${NIVELES[inicio].nombre} (sugerido por la edad).`, ir:inicio}
+                                         : {tipo:'inicio', txt:'Ingresa las fechas para sugerir dónde empezar.', ir:null};
+  const R=r.R;
+  if(!r.ok){
+    if(r.primero===0) return {tipo:'fin', txt:'No aprobó todas las pruebas del Año II: la edad basal no puede establecerse.', ir:null};
+    const p=r.primero, lv=R[p];
+    if(lv.nulos>0 && !lv.todoFallado && lv.fall===0) return {tipo:'seguir', txt:`Completa el ${NIVELES[p].nombre}.`, ir:p};
+    return {tipo:'bajar', txt:`Aún no hay edad basal: el ${NIVELES[p].nombre} tiene pruebas no aprobadas. Baja al ${NIVELES[p-1].nombre}.`, ir:p-1};
+  }
+  const lim = r.techo>=0 ? r.techo : -1;
+  // niveles entre la basal y el techo (o el último tocado) sin aplicar o incompletos
+  const hasta = lim>=0 ? lim : Math.max(...R.map((x,i)=>x.tocado?i:-1));
+  for(let i=r.basal+1;i<=hasta;i++){
+    if(!R[i].tocado) return {tipo:'falta', txt:`Falta aplicar el ${NIVELES[i].nombre} (está entre la basal y el último nivel aplicado).`, ir:i};
+    if(R[i].nulos>0) return {tipo:'falta', txt:`Completa el ${NIVELES[i].nombre}: ${R[i].nulos} prueba(s) sin marcar.`, ir:i};
+  }
+  if(lim>=0) return {tipo:'fin', txt:`Edad techo en el ${NIVELES[lim].nombre}: la aplicación terminó.`, ir:null};
+  if(hasta>=NIVELES.length-1) return {tipo:'fin', txt:'Se aplicó hasta el último nivel de la escala.', ir:null};
+  return {tipo:'subir', txt:`Edad basal: ${NIVELES[r.basal].nombre}. Sigue con el ${NIVELES[hasta+1].nombre} hasta que falle todas las pruebas de un nivel.`, ir:hasta+1};
+}
+
+// Índice del nivel que corresponde a una edad en meses (el más alto cuyo valor de edad es ≤ a esa edad)
+function nivelDeEdad(m){ let k=-1; NIVELES.forEach((n,i)=>{ if(n.base<=m) k=i; }); return k; }
+
+const AREA_TXT = {
+  GC:{que:'la habilidad para conceptualizar e integrar elementos en un todo con sentido', con:'con la observación de cómo comprende instrucciones y situaciones cotidianas'},
+  VM:{que:'la habilidad para manipular materiales y resolver problemas que exigen integrar la percepción visual y la coordinación motora', con:'con una prueba visomotora específica, como el Bender'},
+  RA:{que:'la habilidad para establecer asociaciones numéricas y resolver problemas con números', con:'con una evaluación de sus nociones numéricas y de cálculo'},
+  MC:{que:'la capacidad de atender y retener información, que exige atención y motivación', con:'con pruebas específicas de atención y memoria'},
+  VF:{que:'el uso y la comprensión de palabras y conceptos verbales, y la cantidad y calidad de su expresión verbal', con:'con una evaluación del lenguaje comprensivo y expresivo'},
+  JR:{que:'la habilidad para comprender situaciones concretas y responder a ellas discriminando, comparando y juzgando', con:'con la observación de su razonamiento práctico y social'}
+};
+function corto(id){ return ({'ASI':'AS I','ASII':'AS II','ASIII':'AS III'})[id]||id; }
+function listaPruebas(arr, max){ max=max||5;
+  const t=arr.map(x=>`${x.nombre} (${corto(NIVELES[x.i].id)})`);
+  if(t.length>max){ const resto=t.length-(max-1); return t.slice(0,max-1).join(', ')+' y '+resto+' más'; }
+  return listaNiveles(t); }
+
+/* Interpretación por áreas (editable en la interfaz) */
+function textoAreas(A){
+  if(!A.ok || !A.areaEM) return '';
+  const conEC=A.nivelEC!=null;
+  const refEC=`su edad cronológica${A.corregida?' corregida':''} (${conEC?ymLargo(A.ecc):''})`;
+  const emG=ymLargo(A.em);
+  const P=A.areaEM.map(a=>{
+    const T=AREA_TXT[a.id], cab=a.nombre.toUpperCase()+'. ';
+    if(a.tipo==='sin') return cab+`No se evaluó: en los niveles aplicados no hay pruebas de esta área (la primera está en el ${NIVELES[a.primero].nombre}).`;
+    if(a.tipo==='menor'){
+      const n=a.fall.length;
+      return cab+`No aprobó ${n===1?'la única prueba del área que se le aplicó':'ninguna de las '+n+' pruebas del área que se le aplicaron'}: ${listaPruebas(a.fall)}. Como el área no tiene pruebas de la edad basal hacia abajo, su edad mental en el área no puede precisarse; solo se sabe que es menor de ${ymLargo(a.menorDe)}`
+        +(a.relEC===-1?`, es decir, inferior a ${refEC}`:'')+`. Esta área evalúa ${T.que}; conviene contrastar este resultado ${T.con}.`;
+    }
+    let t=cab+`Edad mental de ${ymLargo(a.em)} (${NIVELES[a.nivel].nombre})`;
+    if(conEC) t+= a.relEC>0?`, superior a ${refEC}` : a.relEC<0?`, inferior a ${refEC}` : `, acorde a ${refEC}, ya que corresponde a su mismo nivel de edad`;
+    t+='. ';
+    const nA=a.aprob.length, nF=a.fall.length;
+    if(nA && nF) t+=`Por encima de la edad basal aprobó ${nA} de ${nA+nF} pruebas del área: ${listaPruebas(a.aprob)}; no aprobó ${listaPruebas(a.fall)}. `;
+    else if(nA) t+=`Por encima de la edad basal aprobó ${nA===1?'la prueba del área que se le aplicó':'todas las pruebas del área que se le aplicaron'}: ${listaPruebas(a.aprob)}. `;
+    else if(nF) t+=`Por encima de la edad basal no aprobó ${nF===1?'la prueba del área que se le aplicó':'ninguna de las '+nF+' pruebas del área que se le aplicaron'}: ${listaPruebas(a.fall)}. Su nivel en el área proviene de las pruebas que se acreditan por la edad basal. `;
+    else t+=`Por encima de la edad basal no se aplicaron pruebas de esta área, así que su nivel proviene de las pruebas que se acreditan por la edad basal. `;
+    if(a.relEM>0) t+=`Esta área evalúa ${T.que}, y aparece como un punto relativamente fuerte dentro de su perfil, por encima de su edad mental general (${emG}).`;
+    else if(a.relEM<0) t+=`Esta área evalúa ${T.que}, y aparece como un aspecto menos desarrollado dentro de su perfil, por debajo de su edad mental general (${emG}); conviene contrastarlo ${T.con}.`;
+    else t+=`Esta área evalúa ${T.que}, y se ubica en el mismo nivel que su edad mental general (${emG}).`;
+    return t;
+  });
+  P.push('Nota sobre las áreas: la edad mental de cada área corresponde al nivel de edad más alto en que aprobó al menos una prueba del área; las pruebas de la edad basal hacia abajo se cuentan como aprobadas. El manual no da normas por área, cada área tiene pocas pruebas y están repartidas de forma desigual entre los niveles, por lo que estos valores son descriptivos y deben leerse junto con la edad mental general. Un estudio con 366 protocolos (Wikoff, 1971) no halló validez factorial para estas subescalas.');
+  return P.join('\n\n');
+}
+
+/* Texto de interpretación (editable en la interfaz) */
+function textoInterpretacion(A, datos, opc){
+  opc=opc||{};
+  const nom=(datos&&datos.dNombre&&datos.dNombre.trim())?datos.dNombre.trim():'La persona evaluada';
+  if(!A.ok) return 'No es posible interpretar los resultados todavía: '+(A.avisos[0]||'faltan datos de la calificación.');
+  if(A.ci==null) return 'Ingrese la fecha de nacimiento y la fecha de la prueba para calcular el CI y generar la interpretación.';
+  const r=A.r, P=[];
+  const ecL=ymLargo(A.ec.total), emL=ymLargo(A.em), corr=A.corregida;
+  let p1=`${nom} obtuvo en la Escala de Inteligencia Stanford-Binet (Forma L-M) una edad mental de ${emL}, con una edad cronológica de ${ecL}.`;
+  if(corr) p1+=` Como su edad cronológica supera los 13 años, el cociente se calculó con la edad cronológica corregida que establece el manual (${ymLargo(A.ecc)}).`;
+  p1+=` El cociente intelectual (CI de razón) resultante es ${A.ci}`;
+  p1+= A.cat ? `, que según la escala de conversión de resultados del manual corresponde a la categoría «${A.cat}» (CI de ${A.rango}).`
+             : `. Este valor es inferior al límite más bajo de la escala de conversión del manual (68), por lo que el manual no le asigna una categoría.`;
+  P.push(p1);
+  const ref='su edad cronológica'+(corr?' corregida':'');
+  let p2 = A.dif===0 ? `Su edad mental coincide con ${ref}.`
+         : A.dif>0 ? `Su edad mental supera en ${mesesTexto(A.dif)} a ${ref}.`
+         : `Su edad mental se sitúa ${mesesTexto(A.dif)} por debajo de ${ref}.`;
+  const nivelTxt={'Muy superior':' El rendimiento se ubica muy por encima del promedio esperado para su edad.',
+    'Superior':' El rendimiento se ubica por encima del promedio esperado para su edad.',
+    'Normal superior':' El rendimiento se ubica ligeramente por encima del promedio esperado para su edad.',
+    'Normal':' Esta diferencia es compatible con un rendimiento intelectual dentro del promedio esperado para su edad.',
+    'Normal bajo':' El rendimiento se ubica ligeramente por debajo del promedio esperado para su edad.',
+    'R. M. Fronterizo':' El rendimiento se ubica por debajo del promedio, en la zona limítrofe que el manual denomina «R. M. Fronterizo».'};
+  p2 += A.cat ? nivelTxt[A.cat] : ' El rendimiento se ubica claramente por debajo del promedio esperado para su edad.';
+  P.push(p2);
+  const bas=NIVELES[r.basal];
+  let p3 = r.basal===NIVELES.length-1 ? `Aprobó todas las pruebas del nivel más alto de la escala (${bas.nombre}).`
+         : `Aprobó todas las pruebas hasta el ${bas.nombre}, que constituye su edad basal (${ym(bas.base)}).`;
+  if(r.techo>=0) p3+=` No aprobó ninguna prueba del ${NIVELES[r.techo].nombre}, que marca la edad techo.`;
+  else if(r.basal<NIVELES.length-1) p3+=` No se registró un nivel sin aciertos (edad techo); si no se aplicaron niveles superiores, la edad mental podría estar subestimada.`;
+  const k=A.nivelesConAciertos.length;
+  if(r.basal<NIVELES.length-1){
+    p3 += k ? ` Por encima de la edad basal obtuvo aciertos en ${k} ${k===1?'nivel':'niveles'} (${listaNiveles(A.nivelesConAciertos.map(i=>NIVELES[i].nombre))}), que sumaron ${r.creditos} ${r.creditos===1?'mes':'meses'} de crédito.`
+            : ` Por encima de la edad basal no obtuvo aciertos.`;
+  }
+  P.push(p3);
+  const fmt=(list,todas)=>list.map(x=>`${NIVELES[x.i].nombre} (${x.todas?todas:x.pruebas.join('; ')})`).join('; ');
+  let p4 = A.sobre.length ? `Aprobó pruebas de niveles superiores a ${ref}: ${fmt(A.sobre,'todas sus pruebas')}.` : `No aprobó pruebas de niveles superiores a ${ref}.`;
+  p4 += A.bajo.length ? ` No aprobó las siguientes pruebas de niveles correspondientes a su edad o inferiores: ${fmt(A.bajo,'ninguna prueba aprobada')}.` : ` Aprobó todas las pruebas aplicadas de los niveles correspondientes a su edad o inferiores.`;
+  P.push(p4);
+  const P5=[];
+  if(A.cat==='R. M. Fronterizo') P5.push('Este resultado, por sí solo, no permite establecer un diagnóstico. La expresión «R. M.» (retardo mental) corresponde a la terminología del manual; en la nomenclatura actual (DSM-5-TR), un rendimiento en este rango no equivale por sí mismo a discapacidad intelectual, que requiere además déficits en el funcionamiento adaptativo (conceptual, social y práctico) con inicio en el período del desarrollo. Se recomienda complementar con una evaluación de la conducta adaptativa.');
+  if(!A.cat) P5.push('Este resultado, por sí solo, no permite establecer un diagnóstico. Según el DSM-5-TR, la discapacidad intelectual requiere además déficits en el funcionamiento adaptativo (conceptual, social y práctico) con inicio en el período del desarrollo, por lo que se recomienda complementar con una evaluación de la conducta adaptativa y otras fuentes de información.');
+  P5.push('Nota metodológica: el CI de esta escala es un CI de razón (EM ÷ EC × 100). Como su dispersión no es la misma en todas las edades, no equivale directamente al CI de desviación de las escalas actuales (por ejemplo, SB5 o WISC). Los resultados deben integrarse con la conducta observada durante la prueba y con otras fuentes de información.');
+  P.push(...P5);
+  if(A.avisos.length) P.push('Limitaciones de la calificación: '+A.avisos.join(' '));
+  return P.join('\n\n');
+}
+
+if(typeof module!=='undefined') module.exports={nombreLimpio, NIVELES, CATEGORIAS, AREAS, PERFIL, RANGOS_CAT, edadCronologica, ecCorregida, calcularCI, categoria, calificar, resultadoNivel, ym, ymLargo, posicionEdad, analizar, textoInterpretacion, textoAreas, nivelDeEdad, nivelInicio, guiaAplicacion, mesesTexto};
+
+</script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY_ACT='sb_lm_actual', KEY_LIST='sb_lm_protocolos';
+const enVisor=(()=>{ try{ return window.self!==window.top; }catch(e){ return true; } })();
+const almacenOK=(()=>{ try{ localStorage.setItem('__sb','1'); localStorage.removeItem('__sb'); return true; }catch(e){ return false; } })();
+const store={get(k){ if(!almacenOK) return null; try{return JSON.parse(localStorage.getItem(k))}catch(e){return null} },
+             set(k,v){ if(!almacenOK) return false; try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false} }};
+const D=['dNombre','dSexo','dInstr','dExam','dNac','dEval','dObs'];
+const C={s1:'#257de0', s1l:'#84b9f3', grid:'#e7e7e7', axis:'#c2c2c2', ink:'#191919', ink2:'#666666', seg:'#e7e7e7'};
+const corto=id=>({'ASI':'AS I','ASII':'AS II','ASIII':'AS III'}[id]||id);
+let S=nuevoEstado(), abiertos=new Set(), protoId=null, A=null, tabActiva='pReg';
+
+function nuevoEstado(){
+  const e={datos:{}, red:false, niv:{}, nums:{}, areas:true, interp:null, interpBase:null, interpAreas:null, interpAreasBase:null};
+  NIVELES.forEach(n=>e.niv[n.id]={items:n.items.map(()=>null), ps:null, psSust:null});
+  return e;
+}
+function normalizar(s){ const b=nuevoEstado(); s=s||{}; b.datos=s.datos||{}; b.red=!!s.red; b.nums=s.nums||{};
+  b.areas = s.areas===undefined ? true : !!s.areas; b.interp = s.interp==null?null:String(s.interp); b.interpBase = s.interpBase==null?null:String(s.interpBase);
+  b.interpAreas = s.interpAreas==null?null:String(s.interpAreas); b.interpAreasBase = s.interpAreasBase==null?null:String(s.interpAreasBase);
+  NIVELES.forEach(n=>{ const x=(s.niv||{})[n.id]; if(x){ b.niv[n.id].items=n.items.map((_,i)=>x.items&&x.items[i]!==undefined?x.items[i]:null); b.niv[n.id].ps=x.ps??null; b.niv[n.id].psSust=x.psSust??null; } }); return b; }
+
+/* ---------- utilidades de interfaz ---------- */
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),Math.max(3200,m.length*55)); }
+function confirmar(msg){ return new Promise(res=>{ $('cfmTxt').textContent=msg; $('modCfm').classList.add('on');
+  const fin=v=>{ $('modCfm').classList.remove('on'); $('cfmSi').onclick=null; $('cfmNo').onclick=null; res(v); };
+  $('cfmSi').onclick=()=>fin(true); $('cfmNo').onclick=()=>fin(false); setTimeout(()=>$('cfmSi').focus(),30); }); }
+function descargar(contenido, nombre, tipo){
+  try{ const blob=new Blob([contenido],{type:tipo}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nombre;
+    document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); return true; }catch(e){ return false; } }
+function nombreArchivo(base, ext){
+  const n=(S.datos.dNombre||'').normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu,'').trim().replace(/\s+/g,'_');
+  const f=S.datos.dEval||new Date().toISOString().slice(0,10);
+  return base+(n?'_'+n:'')+'_'+f+'.'+ext; }
+function fijaAlturas(){ const r=document.documentElement.style;
+  r.setProperty('--hh', (getComputedStyle(document.querySelector('.top')).position==='sticky'? document.querySelector('.top').offsetHeight:0)+'px');
+  r.setProperty('--th', document.querySelector('.tabs').offsetHeight+'px'); }
+
+/* ---------- aviso de entorno ---------- */
+(function(){ const m=[];
+  if(enVisor) m.push('Estás usando el calificador dentro de un visor (por ejemplo, la vista previa de una app). Ahí pueden no funcionar Imprimir, Guardar ni las descargas.');
+  else if(!almacenOK) m.push('Este navegador no permite guardar datos para este archivo: «Guardar» y «Abrir» no funcionarán.');
+  if(m.length){ $('bannerTxt').textContent=m.join(' ')+' Para usarlo completo, guarda el archivo en tu equipo o celular y ábrelo en Chrome, Edge o Safari.'; $('banner').hidden=false; }
+  $('bannerX').onclick=()=>{ $('banner').hidden=true; fijaAlturas(); };
+})();
+
+/* ---------- grupos de pruebas compartidas ---------- */
+const GRUPOS={};
+NIVELES.forEach(n=>{ n.items.forEach((it,i)=>{ if(it[3]) (GRUPOS[it[3]]=GRUPOS[it[3]]||[]).push({n,i}); });
+  if(n.ps[3]) (GRUPOS[n.ps[3]]=GRUPOS[n.ps[3]]||[]).push({n,i:'ps'}); });
+function keyNum(n,i){ const it=i==='ps'?n.ps:n.items[i]; return it[3]?('g:'+it[3]):(n.id+':'+i); }
+
+/* ---------- registro ---------- */
+function htmlItem(n,i){
+  const it=i==='ps'?n.ps:n.items[i], ps=i==='ps';
+  const k=keyNum(n,i), v=S.nums[k]??'';
+  const otros=it[3]?GRUPOS[it[3]].filter(g=>!(g.n.id===n.id&&g.i===i)).map(g=>g.n.nombre.replace('Año ','')+(g.i==='ps'?' PS':', '+(g.i+1))):[];
+  const num=it[1]!=null?`<span class="stp"><button type="button" class="pm" data-pm="-1" aria-label="Restar una respuesta">−</button><input class="num" inputmode="decimal" type="number" min="0" step="${it[4]||1}" placeholder="" aria-label="Respuestas positivas de ${esc(it[0])}" data-k="${k}" value="${esc(v)}"><button type="button" class="pm" data-pm="1" aria-label="Sumar una respuesta">+</button></span>`:'';
+  const st=ps?S.niv[n.id].ps:S.niv[n.id].items[i];
+  const sust=ps?`<div class="sust">Sustituye a la prueba <select data-sust="${n.id}" aria-label="Prueba que sustituye"><option value="">— ninguna</option>${n.items.map((_,j)=>`<option value="${j}" ${String(S.niv[n.id].psSust)===String(j)?'selected':''}>${j+1}</option>`).join('')}</select></div>`:'';
+  const tachada=!ps && S.niv[n.id].psSust!=null && S.niv[n.id].psSust!=='' && +S.niv[n.id].psSust===i;
+  return `<div class="it ${ps?'ps':''} ${tachada?'sub':''}" data-n="${n.id}" data-i="${i}">
+    <div class="n">${ps?'PS':i+1}</div>
+    <div><div class="nm">${esc(it[0])}</div><div class="cr2">Criterio: ${esc(it[2])}</div>${otros.length?`<div class="lk">↔ Misma prueba en ${otros.join(' · ')}</div>`:''}${tachada?'<div class="lk" style="color:var(--amber)">Reemplazada por la prueba suplementaria</div>':''}${sust}</div>
+    <div class="ctl">${num}<span class="seg"><button class="y ${st===true?'on':''}" data-v="1" aria-label="Aprobada" aria-pressed="${st===true}">✓</button><button class="x ${st===false?'on':''}" data-v="0" aria-label="No aprobada" aria-pressed="${st===false}">✗</button></span></div>
+  </div>`;
+}
+function cuerpoNivel(n){ const k=NIVELES.indexOf(n), ant=NIVELES[k-1], sig=NIVELES[k+1];
+  const pie=`<div class="lvnav" id="F_${n.id}">${ant?`<button class="btn sm" data-salto="${ant.id}" data-desde="${n.id}">← ${ant.nombre}</button>`:'<span></span>'}<button class="btn sm up" data-salto="nav">↑ Niveles</button>${sig?`<button class="btn sm sig" data-salto="${sig.id}" data-desde="${n.id}">${sig.nombre} →</button>`:'<span></span>'}</div>`;
+  return `<div class="acts"><button class="btn sm" data-all="1" data-lv="${n.id}">Todas ✓</button><button class="btn sm" data-all="0" data-lv="${n.id}">Todas ✗</button><button class="btn sm" data-all="" data-lv="${n.id}">Borrar nivel</button></div>${n.items.map((_,i)=>htmlItem(n,i)).join('')}${htmlItem(n,'ps')}${pie}`; }
+function renderNiveles(){
+  $('niveles').innerHTML=NIVELES.map(n=>`<div class="card lvl ${abiertos.has(n.id)?'open':''}" id="L_${n.id}">
+    <div class="lvh" data-tg="${n.id}" role="button" tabindex="0" aria-expanded="${abiertos.has(n.id)}"><span class="car">▶</span><div><div class="t">${n.nombre}</div><div class="cr">${n.items.length} pruebas × ${n.cred} ${n.cred===1?'mes':'meses'}</div></div><span class="tags" id="T_${n.id}"></span><span class="st" id="S_${n.id}">—</span></div>
+    <div class="lvb">${cuerpoNivel(n)}</div></div>`).join('');
+  $('nav').innerHTML=NIVELES.map(n=>`<button class="chip" id="C_${n.id}" data-go="${n.id}">${corto(n.id)}</button>`).join('');
+}
+function refrescarItem(n,i){ const el=document.querySelector(`.it[data-n="${n.id}"][data-i="${i}"]`); if(el) el.outerHTML=htmlItem(n,i); }
+function refrescarNivel(n){ $('L_'+n.id).querySelector('.lvb').innerHTML=cuerpoNivel(n); }
+function abrirNivel(id){ abiertos.add(id); const L=$('L_'+id); L.classList.add('open'); L.querySelector('.lvh').setAttribute('aria-expanded','true'); }
+
+document.addEventListener('click',e=>{
+  const t=e.target;
+  const gt=t.closest('[data-go-tab]'); if(gt){ irA(gt.dataset.goTab); return; }
+  const tb=t.closest('.tab'); if(tb){ irA(tb.dataset.tab); return; }
+  const tg=t.closest('[data-tg]'); if(tg){ const id=tg.dataset.tg; if(abiertos.has(id)){ abiertos.delete(id); $('L_'+id).classList.remove('open'); tg.setAttribute('aria-expanded','false'); } else abrirNivel(id); return; }
+  const go=t.closest('[data-go]'); if(go){ const id=go.dataset.go; abrirNivel(id); $('L_'+id).scrollIntoView({behavior:'smooth',block:'start'}); return; }
+  const pm=t.closest('[data-pm]'); if(pm){ const inp=pm.parentElement.querySelector('input.num'); const paso=parseFloat(inp.step)||1;
+    const cur=inp.value.trim()===''?0:(parseFloat(inp.value.replace(',','.'))||0);
+    let nv=Math.max(0, Math.round((cur+(+pm.dataset.pm)*paso)*2)/2);
+    if(inp.value.trim()==='' && +pm.dataset.pm<0) nv=0;
+    inp.value=String(nv); inp.dispatchEvent(new Event('input',{bubbles:true})); return; }
+  const ir=t.closest('[data-ir-res]'); if(ir){ irA('pRes'); return; }
+  const sl=t.closest('[data-salto]'); if(sl){ const id=sl.dataset.salto;
+    if(id==='nav'){ $('nav').scrollIntoView({behavior:'smooth',block:'start'}); return; }
+    const de=sl.dataset.desde; if(de && abiertos.has(de)){ abiertos.delete(de); $('L_'+de).classList.remove('open'); $('L_'+de).querySelector('.lvh').setAttribute('aria-expanded','false'); }
+    abrirNivel(id); $('L_'+id).scrollIntoView({behavior:'smooth',block:'start'}); return; }
+  const sb=t.closest('.seg button'); if(sb){ const row=sb.closest('.it'), n=NIVELES.find(x=>x.id===row.dataset.n), i=row.dataset.i==='ps'?'ps':+row.dataset.i;
+    const val=sb.dataset.v==='1'; const cur=i==='ps'?S.niv[n.id].ps:S.niv[n.id].items[i];
+    const nv=(cur===val)?null:val; if(i==='ps') S.niv[n.id].ps=nv; else S.niv[n.id].items[i]=nv;
+    refrescarItem(n,i); const nb=document.querySelector(`.it[data-n="${n.id}"][data-i="${i}"] .seg button.${val?'y':'x'}`); if(nb) nb.focus(); cambio(); return; }
+  const al=t.closest('[data-all]'); if(al){ const n=NIVELES.find(x=>x.id===al.dataset.lv); const v=al.dataset.all===''?null:al.dataset.all==='1';
+    S.niv[n.id].items=n.items.map(()=>v);
+    if(v===null){ S.niv[n.id].ps=null; S.niv[n.id].psSust=null; n.items.forEach((it,i)=>{ if(!it[3]) delete S.nums[keyNum(n,i)]; }); if(!n.ps[3]) delete S.nums[keyNum(n,'ps')]; }
+    refrescarNivel(n); cambio(); return; }
+});
+document.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ') && e.target.matches && e.target.matches('[data-tg]')){ e.preventDefault(); e.target.click(); }
+  if(e.key==='Escape'){ $('modAbrir').classList.remove('on'); } });
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.classList.contains('num')){
+    const k=t.dataset.k, raw=t.value.trim(); if(raw==='') delete S.nums[k]; else S.nums[k]=raw;
+    const v=raw===''?null:parseFloat(raw.replace(',','.'));
+    NIVELES.forEach(n=>{ [...n.items.map((_,i)=>i),'ps'].forEach(i=>{ if(keyNum(n,i)!==k) return; const it=i==='ps'?n.ps:n.items[i];
+      const res=v==null||isNaN(v)?null:(v>=it[1]);
+      if(i==='ps') S.niv[n.id].ps=res; else S.niv[n.id].items[i]=res;
+      const row=t.closest('.it');
+      if(row.dataset.n===n.id && String(row.dataset.i)===String(i)){ const seg=row.querySelector('.seg'); seg.children[0].classList.toggle('on',res===true); seg.children[1].classList.toggle('on',res===false); }
+      else refrescarItem(n,i); }); });
+    cambio(); return;
+  }
+  if(t.id==='interp'){ S.interp=t.value; S.interpBase=A?A.auto:null; guardarActual(); return; }
+  if(t.id==='interpAreas'){ S.interpAreas=t.value; S.interpAreasBase=A?A.autoAreas:null; guardarActual(); return; }
+  if(D.includes(t.id)){ S.datos[t.id]=t.value; cambio(); }
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset && t.dataset.sust){ const n=NIVELES.find(x=>x.id===t.dataset.sust); S.niv[n.id].psSust=t.value===''?null:+t.value; refrescarNivel(n); cambio(); return; }
+  if(t.id==='dRed'){ S.red=t.checked; cambio(); return; }
+  if(t.id==='chkAreas'){ S.areas=t.checked; cambio(); return; }
+  if(t.id==='chkPruebas'){ armarInforme(); return; }
+  if(D.includes(t.id)){ S.datos[t.id]=t.value; cambio(); }
+});
+
+/* ---------- cálculo ---------- */
+function guardarActual(){ store.set(KEY_ACT,{S,protoId}); }
+function cambio(){ guardarActual(); calcular(); }
+function calcular(){
+  const ec=edadCronologica(S.datos.dNac, S.datos.dEval, S.red);
+  A=analizar(S.niv, ec);
+  A.auto=textoInterpretacion(A, S.datos);
+  A.autoAreas=textoAreas(A);
+  actualizarRegistro();
+  renderActiva();
+}
+let previo={basal:null, techo:null, fin:false};
+function actualizarGuia(inicio){
+  const r=A.r, g=guiaAplicacion(r, inicio), fin=g.tipo==='fin';
+  $('guia').className='guia g-'+g.tipo;
+  $('guia').innerHTML=`<span>${esc(g.txt)}</span>`+(g.ir!=null?`<button class="btn sm pri" data-go="${NIVELES[g.ir].id}">Ir al ${NIVELES[g.ir].nombre}</button>`:'')+(fin&&r.ok?'<button class="btn sm pri" data-ir-res="1">Ver resultados →</button>':'');
+  $('mGuia').textContent=g.txt; $('mGuia').className='mg g-'+g.tipo;
+  $('mVer').textContent=fin&&r.ok?'Resultados →':'Ver'; $('mVer').classList.toggle('lista', fin&&r.ok);
+  // pie de cada nivel: resaltar el paso sugerido; en el techo, botón a resultados
+  NIVELES.forEach((n,i)=>{ const f=$('F_'+n.id); if(!f) return;
+    f.querySelectorAll('[data-salto]').forEach(b=>b.classList.toggle('pri', g.ir!=null && b.dataset.salto===NIVELES[g.ir].id));
+    let x=f.querySelector('.fin'); const esTecho=fin && r.ok && r.techo===i;
+    if(esTecho && !x){ f.insertAdjacentHTML('beforeend','<div class="fin"><b>Edad techo alcanzada.</b> La aplicación terminó. <button class="btn pri" data-ir-res="1">Ver resultados →</button></div>'); }
+    if(!esTecho && x) x.remove(); f.classList.toggle('es-techo', esTecho); });
+  // avisos al establecer la basal o llegar al techo
+  const b=r.ok?r.basal:null, t=r.ok&&r.techo>=0?r.techo:null;
+  if(previo.listo){
+    if(fin && r.ok && !previo.fin) toast(`Edad techo alcanzada en el ${NIVELES[r.techo].nombre}. Ya puedes ver los resultados.`);
+    else if(b!=null && b!==previo.basal) toast(`Edad basal establecida: ${NIVELES[b].nombre}.`);
+  }
+  previo={basal:b, techo:t, fin:fin&&r.ok, listo:true};
+}
+function actualizarRegistro(){
+  const r=A.r, ec=A.ec, inicio=nivelInicio(ec);
+  NIVELES.forEach((n,idx)=>{ const R=r.R[idx], st=$('S_'+n.id), ch=$('C_'+n.id), tg=$('T_'+n.id);
+    let cls='', txt='—';
+    if(R.aplicado){ txt=R.aprob+'/'+R.n+(R.nulos?' · '+R.nulos+' sin marcar':''); cls=R.completo?'ok':R.todoFallado?'no':'mix'; }
+    st.className='st '+cls; st.textContent=txt;
+    ch.className='chip'+(cls?' c-'+cls:'')+(r.ok&&r.basal===idx?' c-b':'')+(r.ok&&r.techo===idx?' c-t':'')+(idx===inicio?' c-ini':'');
+    tg.innerHTML=(idx===inicio&&r.primero<0?'<span class="tag i">INICIO SUGERIDO</span>':'')+(r.ok&&r.basal===idx?'<span class="tag b">BASAL</span>':'')+(r.ok&&r.techo===idx?'<span class="tag t">TECHO</span>':''); });
+  actualizarGuia(inicio);
+  let ecTxt='—';
+  if(ec&&ec.error){ $('ecLine').textContent=ec.error; }
+  else if(ec){ ecTxt=ec.anios+'-'+ec.meses+' ('+ec.total+' meses)'; $('ecLine').innerHTML=`Edad cronológica: <b>${ec.anios} años, ${ec.meses} meses y ${ec.dias} días</b> → se usan <b>${ec.total} meses (${ym(ec.total)})</b>${S.red?' (redondeo de 15 días activo)':''}.`; }
+  else $('ecLine').textContent='Ingresa las fechas para calcular la edad cronológica.';
+  if(inicio>=0) $('ecLine').insertAdjacentHTML('beforeend',`<div class="ini">Nivel sugerido para empezar: <b>${NIVELES[inicio].nombre}</b> (el de su edad${A.ec&&ecCorregida(A.ec.total)!==A.ec.total?' corregida':''}). Es una sugerencia: si por la escolaridad, la conducta o la sospecha de déficit esperas que no apruebe todo ese nivel, empieza más abajo. <button class="lnk" data-go="${NIVELES[inicio].id}">Ir al ${NIVELES[inicio].nombre} →</button></div>`);
+  $('rEC').textContent=ecTxt;
+  if(r.ok){ $('rEM').textContent=ym(A.em); $('rEMl').textContent=ymLargo(A.em);
+    $('rBas').textContent=NIVELES[r.basal].nombre+' ('+ym(NIVELES[r.basal].base)+')';
+    $('rTec').textContent=r.techo>=0?NIVELES[r.techo].nombre:'No alcanzada'; $('rCred').textContent=r.creditos+' meses';
+  } else { ['rEM','rBas','rTec','rCred'].forEach(x=>$(x).textContent='—'); $('rEMl').innerHTML='&nbsp;'; }
+  if(A.ci!=null){ $('rCI').textContent=A.ci; $('rECc').textContent=ym(A.ecc)+(A.corregida?' (corregida)':''); $('rCIs').textContent=A.corregida?'con EC corregida':'CI de razón'; }
+  else { $('rCI').textContent='—'; $('rECc').textContent='—'; $('rCIs').innerHTML='&nbsp;'; }
+  const rc=$('rCat');
+  if(A.ci==null){ rc.className='cat none'; rc.textContent=r.ok?'Ingresa las fechas para obtener el CI':'Registra las pruebas para obtener la categoría'; }
+  else if(A.cat){ rc.className='cat'; rc.textContent=A.cat; }
+  else { rc.className='cat none'; rc.textContent='CI '+A.ci+': por debajo de 68, la escala de conversión del manual no tiene categoría para este valor.'; }
+  $('rAv').innerHTML=A.avisos.map(a=>`<li>${esc(a)}</li>`).join('');
+  $('mEM').textContent=A.em!=null?ym(A.em):'—'; $('mCI').textContent=A.ci??'—'; $('mCat').textContent=A.cat||(A.ci!=null?'Sin categoría':'—');
+  $('sum').innerHTML=sumarioHTML();
+}
+function sumarioHTML(){
+  const r=A.r; if(!r.ok) return '<tbody><tr><td style="color:var(--mut)">Se completa al establecer la edad basal.</td></tr></tbody>';
+  let f=`<tr><td>Basal: ${NIVELES[r.basal].nombre}</td><td>${Math.floor(NIVELES[r.basal].base/12)}</td><td>${NIVELES[r.basal].base%12||'—'}</td></tr>`;
+  r.detalle.forEach(d=>{ f+=`<tr><td>${d.nivel.nombre}</td><td>—</td><td>${d.aprob} × ${d.cred} = ${d.meses}</td></tr>`; });
+  return `<thead><tr><th>Nivel</th><th>Años</th><th>Meses</th></tr></thead><tbody>${f}</tbody><tfoot><tr><td>Edad mental</td><td colspan="2">${ymLargo(A.em)}</td></tr></tfoot>`;
+}
+
+/* ---------- pestañas ---------- */
+function irA(id){ tabActiva=id; document.body.dataset.tab=id;
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.tab===id)));
+  ['pReg','pRes','pPer','pInf'].forEach(p=>$(p).hidden = p!==id);
+  renderActiva(); window.scrollTo({top:0}); }
+function renderActiva(){ if(tabActiva==='pRes') renderResultados(); else if(tabActiva==='pPer') renderPerfil(); else if(tabActiva==='pInf') armarInforme(); }
+
+/* ---------- resultados e interpretación ---------- */
+function textoActual(){ return S.interp!=null ? S.interp : A.auto; }
+function listaAnalisis(arr, todas){ if(!arr||!arr.length) return '<li style="color:var(--mut)">Ninguna.</li>';
+  return arr.map(x=>`<li><b>${NIVELES[x.i].nombre}</b>: ${x.todas?todas:esc(x.pruebas.join('; '))}</li>`).join(''); }
+function convTabla(){
+  const filas=[['130 o más','Muy superior'],['120 – 129','Superior'],['110 – 119','Normal superior'],['90 – 109','Normal'],['86 – 89','Normal bajo'],['68 – 85','R. M. Fronterizo']];
+  return `<table class="conv"><thead><tr><th>Magnitud del CI</th><th>Categoría mental</th></tr></thead><tbody>${filas.map(([r,c])=>`<tr class="${A.cat===c?'hit':''}"><td>${r}</td><td>${c}</td></tr>`).join('')}<tr class="dim ${A.ci!=null&&!A.cat?'hit':''}"><td>menos de 68</td><td>sin categoría en el manual</td></tr></tbody></table>`;
+}
+function renderResultados(){
+  const el=$('resBody');
+  if(!A.ok){ el.innerHTML=`<div class="card"><div class="empty"><b>Aún no hay resultados</b>${esc(A.avisos[0]||'Registra las pruebas en la pestaña Registro.')}</div><div class="pad" style="text-align:center"><button class="btn pri" data-go-tab="pReg">Ir al registro</button></div></div>`; return; }
+  const r=A.r, ec=A.ec, conCI=A.ci!=null;
+  const difTxt=!conCI?'—':A.dif===0?'Coinciden':(A.dif>0?'+':'−')+mesesTexto(A.dif)+(A.dif>0?' (EM mayor)':' (EM menor)');
+  const stale = S.interp!=null && S.interpBase!=null && S.interpBase!==A.auto;
+  el.innerHTML=`
+  ${A.avisos.length?`<div class="card" style="margin-bottom:14px"><h2>Avisos de la calificación</h2><ul class="av" style="margin-top:6px">${A.avisos.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`:''}
+  <div class="kpis">
+    <div class="tile"><div class="l">Edad cronológica</div><div class="v">${ec&&!ec.error?ym(ec.total):'—'}</div><div class="s">${ec&&!ec.error?`${ec.anios} años, ${ec.meses} meses, ${ec.dias} días`:'Faltan las fechas'}</div></div>
+    <div class="tile"><div class="l">Edad mental</div><div class="v">${ym(A.em)}</div><div class="s">${ymLargo(A.em)}</div></div>
+    <div class="tile hero"><div class="l">CI de razón</div><div class="v">${conCI?A.ci:'—'}</div><div class="s">${conCI?(A.corregida?'con EC corregida '+ym(A.ecc):'EM ÷ EC × 100'):'Ingresa las fechas'}</div></div>
+    <div class="tile"><div class="l">Categoría (manual)</div><div class="v txt">${conCI?(A.cat?esc(A.cat):'Sin categoría'):'—'}</div><div class="s">${conCI?(A.cat?'CI de '+A.rango:'CI menor de 68'):'&nbsp;'}</div></div>
+  </div>
+  <div class="two" style="margin-top:14px">
+    <div class="card" style="margin:0"><h2>Detalle del cálculo</h2><div class="pad" style="padding-top:4px"><table class="t">
+      <tr><th>Edad cronológica</th><td>${ec&&!ec.error?ym(ec.total)+' ('+ec.total+' meses)':'—'}</td></tr>
+      <tr><th>EC usada como divisor</th><td>${conCI?ym(A.ecc)+' ('+A.ecc+' meses)'+(A.corregida?' · corregida':''):'—'}</td></tr>
+      <tr><th>Edad basal</th><td>${NIVELES[r.basal].nombre} · ${ym(NIVELES[r.basal].base)}</td></tr>
+      <tr><th>Edad techo</th><td>${r.techo>=0?NIVELES[r.techo].nombre:'No alcanzada'}</td></tr>
+      <tr><th>Meses de crédito</th><td>${r.creditos}</td></tr>
+      <tr><th>Edad mental</th><td>${ym(A.em)} (${A.em} meses)</td></tr>
+      <tr><th>Diferencia EM − EC</th><td>${difTxt}</td></tr>
+      <tr><th>CI</th><td><b>${conCI?A.ci:'—'}</b></td></tr>
+    </table></div></div>
+    <div class="card" style="margin:0"><h2>Escala de conversión de resultados <small>según el manual</small></h2><div class="pad" style="padding-top:4px">${convTabla()}</div></div>
+  </div>
+  ${conCI?`<div class="card" style="margin-top:14px"><h2>Análisis de las pruebas <small>respecto de la edad cronológica${A.corregida?' corregida':''}</small></h2><div class="pad two">
+    <div><div style="font-weight:700;color:var(--ok);margin-bottom:4px">Aprobadas en niveles superiores a su edad</div><ul class="lst">${listaAnalisis(A.sobre,'todas sus pruebas')}</ul></div>
+    <div><div style="font-weight:700;color:var(--no);margin-bottom:4px">No aprobadas en niveles de su edad o inferiores</div><ul class="lst">${listaAnalisis(A.bajo,'ninguna prueba aprobada')}</ul></div>
+  </div></div>`:''}
+  <div class="card" style="margin-top:14px"><h2>Interpretación <small>generada a partir de los resultados · editable</small></h2><div class="pad">
+    ${stale?'<div class="stale">El registro cambió después de que editaste este texto. Pulsa «Regenerar texto» para actualizarlo (se perderán tus cambios).</div>':''}
+    <textarea class="interp" id="interp" aria-label="Texto de interpretación">${esc(textoActual())}</textarea>
+    <div class="irow"><button class="btn" id="bRegen">↺ Regenerar texto</button><button class="btn" data-go-tab="pInf">Ver en el informe →</button><span style="font-size:12.5px;color:var(--mut)">${S.interp!=null?'Texto editado manualmente.':'Texto automático: se actualiza al cambiar el registro.'}</span></div>
+  </div></div>
+  ${tarjetaAreas()}`;
+  $('bRegen').onclick=async()=>{ if(S.interp!=null && !(await confirmar('¿Reemplazar tu texto editado por el texto automático?'))) return; S.interp=null; S.interpBase=null; guardarActual(); renderResultados(); toast('Texto regenerado'); };
+  const bA=$('bRegenA'); if(bA) bA.onclick=async()=>{ if(S.interpAreas!=null && !(await confirmar('¿Reemplazar tu texto por áreas editado por el texto automático?'))) return; S.interpAreas=null; S.interpAreasBase=null; guardarActual(); renderResultados(); toast('Texto por áreas regenerado'); };
+  const bO=$('bAreasOn'); if(bO) bO.onclick=()=>{ S.areas=true; cambio(); toast('Análisis por áreas activado'); };
+}
+function textoAreasActual(){ return S.interpAreas!=null ? S.interpAreas : A.autoAreas; }
+const sgn=(m)=>(m>0?'+':m<0?'−':'')+ym(Math.abs(m));
+function celdaEM(a){ return a.tipo==='ok' ? `<b>${ym(a.em)}</b> <span class="mut">(${corto(NIVELES[a.nivel].id)})</span>` : a.tipo==='menor' ? `menor de ${ym(a.menorDe)}` : '<span class="mut">sin pruebas</span>'; }
+function celdaEC(a){ if(A.nivelEC==null) return '—'; if(a.tipo==='ok') return a.relEC>0?`↑ Superior <span class="mut">(${sgn(a.difEC)})</span>`:a.relEC<0?`↓ Inferior <span class="mut">(${sgn(a.difEC)})</span>`:'= Acorde'; return a.relEC===-1?'↓ Inferior':'—'; }
+function celdaEMg(a){ if(a.tipo!=='ok') return '—'; return a.relEM>0?'↑ Por encima':a.relEM<0?'↓ Por debajo':'= Mismo nivel'; }
+function tablaAreasEM(conAciertos){
+  const ac=id=>{ const x=A.areas.find(z=>z.id===id); return x&&x.aplic?`${x.aprob} de ${x.aplic}`:'—'; };
+  return `<table class="t ta"><thead><tr><th>Área</th><th>Edad mental</th><th>Frente a la EC${A.corregida?' corregida':''}</th><th>Frente a la EM general</th>${conAciertos?'<th>Aciertos sobre la basal</th>':''}</tr></thead><tbody>${A.areaEM.map(a=>`<tr><td>${a.nombre}</td><td data-l="Edad mental">${celdaEM(a)}</td><td data-l="Frente a la EC${A.corregida?' corregida':''}">${celdaEC(a)}</td><td data-l="Frente a la EM general">${celdaEMg(a)}</td>${conAciertos?`<td data-l="Aciertos sobre la basal">${ac(a.id)}</td>`:''}</tr>`).join('')}</tbody></table>`; }
+function tarjetaAreas(){
+  if(!A.ok) return '';
+  if(!S.areas) return `<div class="card" style="margin-top:14px"><h2>Edad mental por áreas</h2><div class="pad"><p style="margin:0 0 10px;color:var(--mut)">El análisis por áreas está desactivado, así que no aparece en la interpretación ni en el informe.</p><button class="btn" id="bAreasOn">Activar el análisis por áreas</button></div></div>`;
+  const stale = S.interpAreas!=null && S.interpAreasBase!=null && S.interpAreasBase!==A.autoAreas;
+  return `<div class="card" style="margin-top:14px"><h2>Edad mental por áreas <small>perfil de resultados del protocolo · descriptivo</small></h2><div class="pad">
+    <div class="scrollx">${tablaAreasEM(true)}</div>
+    <p class="hint" style="margin:10px 0 14px">Edad mental del área: nivel de edad más alto en que aprobó al menos una prueba del área; las pruebas de la edad basal hacia abajo cuentan como aprobadas. «Acorde» significa que ese nivel es el que corresponde a su edad. <button class="lnk" data-go-tab="pPer">Ver el gráfico y la rejilla →</button></p>
+    <div style="font-weight:700;color:var(--navy);margin-bottom:6px">Interpretación por áreas <span style="font-weight:400;color:var(--mut);font-size:12.5px">· editable</span></div>
+    ${stale?'<div class="stale">El registro cambió después de que editaste este texto. Pulsa «Regenerar texto» para actualizarlo (se perderán tus cambios).</div>':''}
+    <textarea class="interp" id="interpAreas" aria-label="Interpretación por áreas">${esc(textoAreasActual())}</textarea>
+    <div class="irow"><button class="btn" id="bRegenA">↺ Regenerar texto</button><span style="font-size:12.5px;color:var(--mut)">${S.interpAreas!=null?'Texto editado manualmente.':'Texto automático: se actualiza al cambiar el registro.'}</span></div>
+  </div></div>`;
+}
+
+/* ---------- gráficos ---------- */
+function rangoNiveles(){
+  const r=A.r; const ap=r.R.map((x,i)=>x.aplicado?i:-1).filter(i=>i>=0);
+  if(!ap.length) return null;
+  let lo=Math.min(...ap), hi=Math.max(...ap);
+  if(A.ok){ lo=Math.min(lo,r.basal); if(r.techo>=0) hi=Math.max(hi,r.techo); }
+  const ps=[]; if(A.ecc!=null) ps.push(posicionEdad(A.ecc)); if(A.em!=null) ps.push(posicionEdad(A.em));
+  ps.forEach(p=>{ lo=Math.min(lo,Math.max(0,Math.floor(p))); hi=Math.max(hi,Math.min(NIVELES.length-1,Math.ceil(p))); });
+  lo=Math.max(0,lo-1); hi=Math.min(NIVELES.length-1,hi+1);
+  while(hi-lo+1<8 && !(lo===0 && hi===NIVELES.length-1)){ if(hi<NIVELES.length-1) hi++; if(hi-lo+1<8 && lo>0) lo--; }
+  return [lo,hi];
+}
+const F='font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif"';
+function svgNiveles(W){
+  const rg=rangoNiveles(); if(!rg) return '';
+  const [lo,hi]=rg, n=hi-lo+1, r=A.r, primero=r.R.findIndex(x=>x.aplicado);
+  const ml=44, mr=12, mt=60, plotH=150, band=(W-ml-mr)/n, rot=band<34, mb=rot?44:26, H=mt+plotH+mb;
+  svgNiveles.abrev = band<40;
+  const cx=i=>ml+band*(i-lo)+band/2, y=v=>mt+plotH*(1-v), bw=Math.min(24,band*0.62);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" ${F} role="img" aria-label="Porcentaje de pruebas aprobadas por nivel de edad">`;
+  [0,0.5,1].forEach(v=>{ s+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?C.axis:C.grid}" stroke-width="1"/><text x="${ml-7}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="${C.ink2}">${Math.round(v*100)} %</text>`; });
+  for(let i=lo;i<=hi;i++){
+    const R=r.R[i], nv=NIVELES[i], x=cx(i);
+    let pct=null, fill=C.s1, tip, lab='';
+    const asum=A.ok && primero>=0 && i<primero;
+    if(R.aplicado){ pct=R.aprob/R.n; tip=`${nv.nombre}: ${R.aprob} de ${R.n} pruebas aprobadas (${Math.round(pct*100)} %)`+(R.nulos?`; ${R.nulos} sin registrar`:''); lab=`${R.aprob}/${R.n}`; }
+    else if(asum){ pct=1; fill=C.s1l; tip=`${nv.nombre}: no aplicado; está debajo del primer nivel aplicado y se considera aprobado`; }
+    else tip=`${nv.nombre}: no aplicado`;
+    if(A.ok && i===r.basal) tip+=' · edad basal'; if(A.ok && i===r.techo) tip+=' · edad techo';
+    s+=`<g class="bar" tabindex="0" data-tip="${esc(tip)}"><rect class="hl" fill="transparent" x="${ml+band*(i-lo)}" y="${mt-14}" width="${band}" height="${plotH+14}"/>`;
+    if(pct>0){ const h=plotH*pct, xb=x-bw/2, yt=y(pct), rad=Math.min(4,h); s+=`<path d="M${xb} ${y(0)}L${xb} ${yt+rad}Q${xb} ${yt} ${xb+rad} ${yt}L${xb+bw-rad} ${yt}Q${xb+bw} ${yt} ${xb+bw} ${yt+rad}L${xb+bw} ${y(0)}Z" fill="${fill}"/>`; }
+    if(lab && band>=26) s+=`<text x="${x}" y="${(pct>0?y(pct):y(0))-5}" text-anchor="middle" font-size="10.5" fill="${C.ink}">${lab}</text>`;
+    const col=(R.aplicado||asum)?C.ink:'#9aa0aa';
+    s+= rot ? `<text transform="translate(${x+4},${y(0)+13}) rotate(-45)" text-anchor="end" font-size="11" fill="${col}">${corto(nv.id)}</text>`
+            : `<text x="${x}" y="${y(0)+17}" text-anchor="middle" font-size="11" fill="${col}">${corto(nv.id)}</text>`;
+    if(A.ok && (i===r.basal || i===r.techo)){ const t=i===r.basal?(band>=40?'basal':'B'):(band>=40?'techo':'T'); s+=`<text x="${x}" y="${mt-20}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${C.ink2}">${t}</text>`; }
+    s+='</g>';
+  }
+  const marca=(m,lab,yl,color)=>{ if(m==null) return ''; const p=posicionEdad(m); const x=Math.max(ml,Math.min(W-mr, cx(p))); const tx=Math.max(ml+26,Math.min(W-mr-26,x));
+    return `<line x1="${x}" x2="${x}" y1="${yl+4}" y2="${y(0)}" stroke="${color}" stroke-width="2" stroke-linecap="round"/><text x="${tx}" y="${yl}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.ink}">${lab}</text>`; };
+  s+=marca(A.ecc, (A.corregida?'EC corr. ':'EC ')+(A.ecc!=null?ym(A.ecc):''), 13, C.ink2);
+  s+=marca(A.ok?A.em:null, 'EM '+(A.ok?ym(A.em):''), 28, C.ink);
+  return s+'</svg>';
+}
+function leyendaNiveles(){
+  return `<span><span class="sw" style="background:${C.s1}"></span>Nivel aplicado</span><span><span class="sw" style="background:${C.s1l}"></span>Debajo del primer nivel aplicado (se considera aprobado)</span><span><span class="lk2" style="background:${C.ink2}"></span>EC: edad cronológica${A.corregida?' corregida':''}</span><span><span class="lk2" style="background:${C.ink}"></span>EM: edad mental</span>${A.ok&&svgNiveles.abrev?'<span>B: edad basal · T: edad techo</span>':''}`; }
+function tablaNiveles(){ const rg=rangoNiveles(); if(!rg) return ''; const r=A.r, primero=r.R.findIndex(x=>x.aplicado); let f='';
+  for(let i=rg[0];i<=rg[1];i++){ const R=r.R[i]; const est=R.aplicado?(R.completo?'Completo':R.todoFallado?'Ninguna aprobada':'Parcial'):(A.ok&&i<primero?'No aplicado (se considera aprobado)':'No aplicado');
+    f+=`<tr><td>${NIVELES[i].nombre}${A.ok&&i===r.basal?' · basal':''}${A.ok&&i===r.techo?' · techo':''}</td><td>${R.aplicado?R.aprob:'—'}</td><td>${R.n}</td><td>${R.aplicado?Math.round(R.aprob/R.n*100)+' %':'—'}</td><td>${est}</td></tr>`; }
+  return `<div class="scrollx"><table class="t"><thead><tr><th style="width:auto">Nivel</th><th style="width:auto">Aprobadas</th><th style="width:auto">Pruebas</th><th style="width:auto">%</th><th style="width:auto">Estado</th></tr></thead><tbody>${f}</tbody></table></div>`; }
+const SEGS=[[40,67.5,'Sin categoría'],[67.5,85.5,'R. M. Fronterizo'],[85.5,89.5,'Normal bajo'],[89.5,109.5,'Normal'],[109.5,119.5,'Normal superior'],[119.5,129.5,'Superior'],[129.5,160,'Muy superior']];
+const RANG_TXT={'Sin categoría':'menos de 68','R. M. Fronterizo':'68 a 85','Normal bajo':'86 a 89','Normal':'90 a 109','Normal superior':'110 a 119','Superior':'120 a 129','Muy superior':'130 o más'};
+function svgCI(W){
+  if(A.ci==null) return '';
+  const lo=40, hi=160, ml=14, mr=14, X=v=>ml+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(W-ml-mr);
+  const ty=44, th=10, H=104, catAct=A.cat||'Sin categoría';
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" ${F} role="img" aria-label="Ubicación del CI ${A.ci} en la escala de conversión del manual">`;
+  SEGS.forEach(([a,b,nm])=>{ const x1=X(a)+1, x2=X(b)-1, hit=nm===catAct;
+    s+=`<g class="bar" tabindex="0" data-tip="${esc(nm)}: CI ${RANG_TXT[nm]}${hit?' · categoría obtenida':''}"><rect class="hl" fill="transparent" x="${x1-1}" y="${ty-8}" width="${x2-x1+2}" height="${th+16}"/><rect x="${x1}" y="${ty}" width="${Math.max(1,x2-x1)}" height="${th}" rx="3" fill="${hit?C.s1:C.seg}"/></g>`;
+    const wtxt=nm.length*6.2; if(x2-x1>=wtxt+6) s+=`<text x="${(x1+x2)/2}" y="${ty+th+33}" text-anchor="middle" font-size="11" fill="${hit?C.ink:C.ink2}" font-weight="${hit?700:400}">${nm}</text>`; });
+  [[68,'middle'],[86,'end'],[90,'start'],[110,'middle'],[120,'middle'],[130,'middle']].forEach(([v,an])=>{ const x=X(v-0.5)+(an==='end'?-2:an==='start'?2:0); s+=`<text x="${x}" y="${ty+th+16}" text-anchor="${an}" font-size="11" fill="${C.ink2}">${v}</text>`; });
+  const x=X(A.ci); const fuera=A.ci<lo?` (menor de ${lo})`:A.ci>hi?` (mayor de ${hi})`:'';
+  const lab=`CI ${A.ci}${fuera} · ${A.cat||'sin categoría'}`; const an= x<W*0.22?'start':x>W*0.78?'end':'middle'; const lx= an==='start'?Math.max(ml,x-8):an==='end'?Math.min(W-mr,x+8):x;
+  s+=`<line x1="${x}" x2="${x}" y1="22" y2="${ty-1}" stroke="${C.ink}" stroke-width="1.5"/><circle cx="${x}" cy="${ty+th/2}" r="6.5" fill="${C.ink}" stroke="#fff" stroke-width="2"/><text x="${lx}" y="15" text-anchor="${an}" font-size="13" font-weight="700" fill="${C.ink}">${esc(lab)}</text>`;
+  return s+'</svg>';
+}
+function svgAreasEM(W){
+  if(!A.ok || !A.areaEM) return '';
+  const filas=A.areaEM, vals=[A.em]; if(A.ecc!=null) vals.push(A.ecc);
+  filas.forEach(a=>{ if(a.em!=null) vals.push(a.em); if(a.menorDe) vals.push(a.menorDe); });
+  let maxY=Math.ceil((Math.max(...vals)+1)/12); const paso=maxY<=8?1:maxY<=16?2:4; maxY=Math.ceil(maxY/paso)*paso;
+  const apilado=W<520, ml=apilado?10:196, mr=44, mt=46, rowH=apilado?46:34, bh=16, H=mt+filas.length*rowH+28;
+  svgAreasEM.apilado=apilado;
+  const X=m=>ml+(m/(maxY*12))*(W-ml-mr), y1=mt-8, y2=H-24;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" ${F} role="img" aria-label="Edad mental por área, en años">`;
+  for(let y=0;y<=maxY;y+=paso){ const x=X(y*12); s+=`<line x1="${x}" x2="${x}" y1="${y1}" y2="${y2}" stroke="${y===0?C.axis:C.grid}" stroke-width="1"/><text x="${x}" y="${H-9}" text-anchor="middle" font-size="11" fill="${C.ink2}">${y}</text>`; }
+  s+=`<text x="${X(maxY*12)+12}" y="${H-9}" font-size="11" fill="${C.ink2}">años</text>`;
+  const ref=(m,lab,yl,color)=>{ const x=X(m), tx=Math.max(ml+28,Math.min(W-mr-10,x));
+    return `<line x1="${x}" x2="${x}" y1="${yl+5}" y2="${y2}" stroke="${color}" stroke-width="2" stroke-linecap="round"/><text x="${tx}" y="${yl}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.ink}">${lab}</text>`; };
+  if(A.ecc!=null) s+=ref(A.ecc, (A.corregida?'EC corr. ':'EC ')+ym(A.ecc), 14, C.ink2);
+  s+=ref(A.em, 'EM general '+ym(A.em), 30, C.ink);
+  const refX=[A.em]; if(A.ecc!=null) refX.push(A.ecc); const rx=refX.map(X);
+  const lugar=(x0,w)=>{ let x=x0; rx.forEach(v=>{ if(v>=x-3 && v<=x+w+3) x=v+6; }); return x; };
+  const halo='paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round"';
+  filas.forEach((a,k)=>{ const y0=mt+k*rowH, yb=apilado?y0+20:y0+(rowH-bh)/2, ty=yb+bh/2+4;
+    const ac=A.areas.find(z=>z.id===a.id)||{};
+    const tip = a.tipo==='ok' ? `${a.nombre}: ${ym(a.em)} (${NIVELES[a.nivel].nombre})`+(A.nivelEC!=null?(a.relEC>0?' · superior a la EC':a.relEC<0?' · inferior a la EC':' · acorde a la EC'):'')+(a.relEM>0?' · sobre la EM general':a.relEM<0?' · bajo la EM general':' · igual nivel que la EM general')+(ac.aplic?` · ${ac.aprob} de ${ac.aplic} aciertos sobre la basal`:'')
+      : a.tipo==='menor' ? `${a.nombre}: menor de ${ym(a.menorDe)}; no aprobó las pruebas del área que se aplicaron` : `${a.nombre}: sin pruebas del área en los niveles aplicados`;
+    s+=`<g class="bar" tabindex="0" data-tip="${esc(tip)}"><rect class="hl" fill="transparent" x="0" y="${y0}" width="${W}" height="${rowH}"/>`;
+    s+= apilado ? `<text x="${ml}" y="${y0+14}" font-size="12" font-weight="600" fill="${C.ink}" ${halo}>${a.nombre}</text>`
+                : `<text x="${ml-10}" y="${ty}" text-anchor="end" font-size="12.5" font-weight="600" fill="${C.ink}">${a.nombre}</text>`;
+    if(a.tipo==='ok'){ const x1=X(0), x2=X(a.em), r=Math.min(4,x2-x1);
+      s+=`<path d="M${x1} ${yb}H${x2-r}Q${x2} ${yb} ${x2} ${yb+r}V${yb+bh-r}Q${x2} ${yb+bh} ${x2-r} ${yb+bh}H${x1}Z" fill="${C.s1}"/>`;
+      const lab=ym(a.em); s+=`<text x="${lugar(x2+6, lab.length*7.2)}" y="${ty}" font-size="12" font-weight="700" fill="${C.ink}" ${halo}>${lab}</text>`;
+    } else s+=`<text x="${X(0)+6}" y="${ty}" font-size="12" fill="${C.ink2}" ${halo}>${a.tipo==='menor'?'menor de '+ym(a.menorDe):'sin pruebas en los niveles aplicados'}</text>`;
+    s+='</g>'; });
+  return s+'</svg>';
+}
+const LEY_AEM=()=>`<span><span class="sw" style="background:${C.s1}"></span>Edad mental del área</span>${A.ecc!=null?`<span><span class="lk2" style="background:${C.ink2}"></span>EC: edad cronológica${A.corregida?' corregida':''}</span>`:''}<span><span class="lk2" style="background:${C.ink}"></span>EM general</span>`;
+function chipsArea(areaId, compacto){
+  const r=A.r, bas=A.ok?r.basal:-1, lim=A.ok?A.limite:-1;
+  return NIVELES.map((n,i)=>{ const P=PERFIL[n.id], st=S.niv[n.id]||{}, sust=(st.psSust!=null&&st.psSust!=='')?+st.psSust:null; const ch=[];
+    P.items.forEach((ar,j)=>{ if(ar.includes(areaId)) ch.push({lab:String(j+1), nom:n.items[j][0], v:sust===j?'sust':(st.items||[])[j]}); });
+    if(P.ps.includes(areaId)) ch.push({lab:'PS', nom:n.ps[0], v:st.ps});
+    const cls=i===bas?'bas':(A.ok&&i<bas?'asum':'');
+    return `<td class="${cls}">`+ch.map(c=>{ let k, e;
+      if(A.ok && i<=bas){ k='as'; e=c.lab==='PS'?'prueba suplementaria':'se considera aprobada (igual o bajo la edad basal)'; }
+      else if(c.v==='sust'){ k='na'; e='sustituida por la suplementaria'; }
+      else if(A.ok && i>lim){ k='na'; e='sobre la edad techo'; }
+      else if(c.v===true){ k='ok'; e='aprobada'; } else if(c.v===false){ k='no'; e='no aprobada'; } else { k='na'; e='no aplicada'; }
+      return `<span class="ch ${k}" title="${esc(n.nombre+', '+(c.lab==='PS'?'PS':'prueba '+c.lab)+': '+nombreLimpio(c.nom)+' — '+e)}">${c.lab}</span>`; }).join('')+'</td>'; }).join('');
+}
+function rejillaAreas(){
+  const bas=A.ok?A.r.basal:-1;
+  return `<table class="ag"><thead><tr><th>Área / Edad</th>${NIVELES.map((n,i)=>`<th class="${i===bas?'bas':''}">${corto(n.id).replace('AS ','AS&nbsp;')}</th>`).join('')}</tr></thead><tbody>${AREAS.map(a=>`<tr><th>${a.nombre}</th>${chipsArea(a.id)}</tr>`).join('')}</tbody></table>`;
+}
+const LEY_AREAS=`<div class="legend"><span><span class="ch ok">3</span> aprobada (encerrada en círculo)</span><span><span class="ch no">3</span> sin círculo: no aprobada</span><span><span class="ch na">3</span> no aplicada o sobre la edad techo</span><span><span class="ch as">3</span> igual o bajo la edad basal (se consideran aprobadas)</span><span><span class="lk2" style="background:#dc3c3d;width:3px;height:14px"></span> línea roja: edad basal</span></div>`;
+function medidoresAreas(enInforme){
+  if(!A.areas) return '';
+  return A.areas.map(a=>{ const pct=a.pct, fig=a.aplic?`${a.aprob} de ${a.aplic}`:'—';
+    const mx=a.max>=0?'Acierto más alto: '+NIVELES[a.max].nombre:(a.aplic?'Sin aciertos sobre la basal':'Sin pruebas sobre la basal');
+    if(enInforme) return `<div class="mtr"><div>${a.nombre}</div><div class="tr"><i style="width:${pct==null?0:Math.round(pct*100)}%"></i></div><div class="fg">${fig}</div></div>`;
+    return `<div class="mt"><div class="nm">${a.nombre}<small>${mx}</small></div><div class="tr" role="img" aria-label="${a.nombre}: ${fig}"><i style="width:${pct==null?0:Math.round(pct*100)}%"></i></div><div class="fg">${fig}</div></div>`; }).join('');
+}
+function renderPerfil(){
+  const el=$('perBody');
+  const rg=rangoNiveles();
+  if(!rg){ el.innerHTML=`<div class="card"><div class="empty"><b>Aún no hay datos para el perfil</b>Registra las pruebas en la pestaña Registro.</div><div class="pad" style="text-align:center"><button class="btn pri" data-go-tab="pReg">Ir al registro</button></div></div>`; return; }
+  el.innerHTML=`
+  <div class="card"><h2>Pruebas aprobadas por nivel de edad</h2><div class="pad">
+    <div class="chart" id="chA"></div>
+    <div class="legend" id="legA"></div>
+    <details class="tv"><summary>Ver como tabla</summary>${tablaNiveles()}</details>
+  </div></div>
+  ${A.ci!=null?`<div class="card"><h2>Ubicación del CI en la escala de conversión del manual</h2><div class="pad"><div class="chart" id="chB"></div><details class="tv"><summary>Ver como tabla</summary><div class="scrollx">${convTabla()}</div></details></div></div>`:''}
+  <div class="card"><h2>Perfil por áreas <small>hoja «Perfil de resultados» del protocolo</small></h2><div class="pad">
+    <label class="areaswitch"><input type="checkbox" id="chkAreas" ${S.areas?'checked':''} style="width:18px;height:18px;margin-top:1px"> <span>Usar el perfil por áreas (clasificación de Valett adaptada en el protocolo) en la interpretación y el informe.</span></label>
+    ${S.areas&&A.ok?`
+      <h3 style="font-size:14px;color:var(--navy);margin:16px 0 2px">Edad mental por área</h3>
+      <p style="font-size:12.5px;color:var(--mut);margin:0 0 6px">Nivel de edad más alto en que aprobó al menos una prueba del área (las pruebas de la basal hacia abajo cuentan como aprobadas).</p>
+      <div class="chart" id="chC"></div><div class="legend">${LEY_AEM()}</div>
+      <details class="tv"><summary>Ver como tabla</summary><div class="scrollx">${tablaAreasEM(true)}</div></details>
+      <h3 style="font-size:14px;color:var(--navy);margin:18px 0 6px">Rejilla del perfil</h3>
+      <div class="scrollx">${rejillaAreas()}</div>${LEY_AREAS}
+      <h3 style="font-size:14px;color:var(--navy);margin:18px 0 4px">Aciertos por área sobre la edad basal</h3>
+      <p style="font-size:12.5px;color:var(--mut);margin:0 0 10px">Pruebas aprobadas sobre pruebas aplicadas, desde el nivel siguiente a la edad basal hasta la edad techo.</p>
+      <div class="meters">${medidoresAreas(false)}</div>
+      <details class="tv"><summary>Definiciones de las áreas (manual)</summary><ul class="lst">${AREAS.map(a=>`<li><b>${a.nombre}.</b> ${a.def}</li>`).join('')}</ul></details>
+      <details class="tv"><summary>Origen de la clasificación y correcciones</summary><ul class="lst">
+        <li>Áreas y asignación de pruebas: hoja «Perfil de resultados» del protocolo, que adapta el perfil clínico de Valett (1963-64) a la numeración de la edición en castellano.</li>
+        <li>Dos marcas de razonamiento aritmético estaban desplazadas una columna: correspondían a VI-4 (Concepto de número) y IX-5 (Dar cambio), no a VII-4 y X-5.</li>
+        <li>VII-4 (Comprensión IV) pasa a comprensión general, como la misma prueba en VIII-5 y las demás pruebas de comprensión.</li>
+        <li>AS III-4 (Orientación: dirección II) figuraba como «A» en la fila de juicio y razonamiento; se asigna a esa área, como Orientación: dirección I en XIV y AM.</li>
+        <li>Validez: un estudio con 366 protocolos (Wikoff, 1971) halló un solo factor general en las clasificaciones de Valett, Sattler y Meeker y concluyó que estas subescalas carecen de validez factorial.</li>
+      </ul></details>
+      <p style="font-size:12.5px;color:var(--mut);margin:12px 0 0">Uso descriptivo: el manual no da normas por área y las subescalas no tienen validez factorial demostrada, así que el perfil sirve para describir el patrón de aciertos, no para afirmar fortalezas o déficits específicos.</p>`
+    : S.areas?'<p style="color:var(--mut);margin:12px 0 0">El perfil por áreas aparece al establecer la edad basal.</p>':'<p style="color:var(--mut);margin:12px 0 0">Perfil por áreas desactivado: no se incluye en la interpretación ni en el informe.</p>'}
+  </div></div>`;
+  dibujarGraficos();
+}
+function dibujarGraficos(){ const a=$('chA'); if(a){ a.innerHTML=svgNiveles(Math.max(300,Math.round(a.clientWidth||680))); $('legA').innerHTML=leyendaNiveles(); }
+  const b=$('chB'); if(b) b.innerHTML=svgCI(Math.max(300,Math.round(b.clientWidth||680)));
+  const c=$('chC'); if(c) c.innerHTML=svgAreasEM(Math.max(300,Math.round(c.clientWidth||680))); }
+let rz; window.addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ fijaAlturas(); if(tabActiva==='pPer') dibujarGraficos(); },150); });
+
+/* tooltip de los gráficos */
+const tip=$('tip');
+function verTip(el,x,y){ tip.textContent=el.getAttribute('data-tip'); tip.classList.add('on'); const w=tip.offsetWidth,h=tip.offsetHeight; let L=x+14,T=y-h-12; if(L+w>innerWidth-8) L=x-w-14; if(L<8) L=8; if(T<8) T=y+18; tip.style.left=L+'px'; tip.style.top=T+'px'; }
+document.addEventListener('pointermove',e=>{ const el=e.target.closest&&e.target.closest('[data-tip]'); if(el) verTip(el,e.clientX,e.clientY); else tip.classList.remove('on'); });
+document.addEventListener('focusin',e=>{ const el=e.target.closest&&e.target.closest('[data-tip]'); if(el){ const b=el.getBoundingClientRect(); verTip(el,b.left+b.width/2,b.top); } else tip.classList.remove('on'); });
+document.addEventListener('scroll',()=>tip.classList.remove('on'),{passive:true});
+
+/* ---------- informe ---------- */
+function fechaTxt(s){ if(!s) return '—'; const [y,m,d]=s.split('-'); return d+'/'+m+'/'+y; }
+function armarInforme(Wfijo){
+  if(!A) return;
+  const r=A.r, d=S.datos, ec=A.ec, ok=A.ok, conCI=A.ci!=null;
+  const parrafos=textoActual().split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('');
+  const parrafosA=(ok&&S.areas)?textoAreasActual().split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>{ const m=p.match(/^([A-ZÁÉÍÓÚÜÑ][A-ZÁÉÍÓÚÜÑ ]+\.)\s*([\s\S]*)$/); return m?`<p><b>${esc(m[1])}</b> ${esc(m[2]).replace(/\n/g,'<br>')}</p>`:`<p>${esc(p).replace(/\n/g,'<br>')}</p>`; }).join(''):'';
+  let sum='';
+  if(ok){ sum+=`<tr><td>Edad basal: ${NIVELES[r.basal].nombre}</td><td>${ym(NIVELES[r.basal].base)}</td></tr>`;
+    r.detalle.forEach(x=>sum+=`<tr><td>${x.nivel.nombre}: ${x.aprob} prueba(s) × ${x.cred} ${x.cred===1?'mes':'meses'}</td><td>${x.meses} ${x.meses===1?'mes':'meses'}</td></tr>`);
+    sum+=`<tr><th>Edad mental</th><th>${ymLargo(A.em)}</th></tr>`; }
+  let niv='';
+  if($('chkPruebas').checked) NIVELES.forEach((n,idx)=>{ const R=r.R[idx], st=S.niv[n.id]; if(!R.aplicado && st.ps==null) return;
+    const mk=v=>v===true?'<span class="ok">✓</span>':v===false?'<span class="no">✗</span>':'—';
+    niv+=`<tr class="blk"><td><b>${n.nombre}</b>${ok&&r.basal===idx?' <i>(basal)</i>':''}${ok&&r.techo===idx?' <i>(techo)</i>':''}</td><td>${n.items.map((it,i)=>`${i+1}. ${esc(nombreLimpio(it[0]))} ${mk(st.items[i])}${st.psSust!=null&&+st.psSust===i?' <i>(sustituida)</i>':''}`).join('<br>')}${st.ps!=null?`<br>PS. ${esc(nombreLimpio(n.ps[0]))} ${mk(st.ps)}${st.psSust!=null?' → sustituye a la '+(+st.psSust+1):''}`:''}</td><td style="text-align:center">${R.aprob}/${R.n}</td></tr>`; });
+  // En pantalla los gráficos se dibujan al ancho del papel; al imprimir o descargar, a 680 px (ancho útil de A4).
+  const W = Wfijo || Math.max(300, Math.min(680, Math.round(($('informe').clientWidth)||680)));
+  const graf = ok ? `<div class="blk"><h4>Perfil de resultados</h4>
+      <div style="font-weight:700;font-size:10pt;margin-bottom:2px">Pruebas aprobadas por nivel de edad</div>${svgNiveles(W)}
+      <div class="legend">${leyendaNiveles()}</div></div>
+      ${conCI?`<div class="blk" style="margin-top:12px"><div style="font-weight:700;font-size:10pt;margin-bottom:2px">Ubicación del CI en la escala de conversión del manual</div>${svgCI(W)}</div>`:''}
+      ${S.areas?`<div class="blk" style="margin-top:12px"><div style="font-weight:700;font-size:10pt;margin-bottom:2px">Edad mental por área</div>${svgAreasEM(W)}<div class="legend">${LEY_AEM()}</div></div>`:''}` : '';
+  const areas = ok && S.areas ? `<div class="blk"><h4>Rejilla del perfil por áreas</h4><div class="agw">${rejillaAreas()}</div>${LEY_AREAS}
+      <div class="cap">Clasificación de la hoja «Perfil de resultados» del protocolo (adaptación del perfil de Valett). Uso descriptivo: el manual no da normas por área y estas subescalas no han mostrado validez factorial (Wikoff, 1971).</div></div>` : '';
+  const secAreas = ok && S.areas ? `<div class="blk"><h4>Edad mental por áreas</h4><div class="agw">${tablaAreasEM(true)}</div></div>${parrafosA}` : '';
+  $('informe').innerHTML=`
+  <h1>Escala de Inteligencia Stanford-Binet · Forma L-M</h1>
+  <div class="sub">Informe de resultados</div>
+  <table><tr><th style="width:20%">Nombre</th><td colspan="3">${esc(d.dNombre||'')}</td></tr>
+  <tr><th>Sexo</th><td>${esc(d.dSexo||'')}</td><th style="width:20%">Instrucción</th><td>${esc(d.dInstr||'')}</td></tr>
+  <tr><th>Fecha de nacimiento</th><td>${fechaTxt(d.dNac)}</td><th>Fecha de la prueba</th><td>${fechaTxt(d.dEval)}</td></tr>
+  <tr><th>Examinador</th><td colspan="3">${esc(d.dExam||'')}</td></tr></table>
+  <h4>Resultados</h4>
+  <div class="kp"><div><small>Edad cronológica</small><b>${ec&&!ec.error?ym(ec.total):'—'}</b></div><div><small>Edad mental</small><b>${ok?ym(A.em):'—'}</b></div><div class="hero"><small>CI</small><b>${conCI?A.ci:'—'}</b></div><div><small>Categoría</small><b style="font-size:11pt">${conCI?esc(A.cat||'Sin categoría en el manual'):'—'}</b></div></div>
+  ${ec&&!ec.error?`<div style="font-size:9.5pt">EC: ${ec.anios} años, ${ec.meses} meses, ${ec.dias} días${S.red?' (15 días o más cuentan como mes)':''}. Divisor usado: ${conCI?ym(A.ecc)+(A.corregida?' (EC corregida)':''):'—'}.${ok?` Edad basal: ${NIVELES[r.basal].nombre}. Edad techo: ${r.techo>=0?NIVELES[r.techo].nombre:'no alcanzada'}.`:''}</div>`:''}
+  <div class="blk"><h4>Sumario de la edad mental</h4><table>${sum||'<tr><td>Edad basal no establecida.</td></tr>'}</table></div>
+  <h4>Interpretación</h4>${parrafos}
+  ${secAreas}
+  ${graf}${areas}
+  ${niv?`<h4>Pruebas aplicadas</h4><table><tr><th style="width:18%">Nivel</th><th>Pruebas</th><th style="width:9%">Aprob.</th></tr>${niv}</table>`:''}
+  ${d.dObs?`<h4>Observaciones</h4><div style="white-space:pre-wrap">${esc(d.dObs)}</div>`:''}
+  <div class="firma"><div>${esc(d.dExam||'Examinador(a)')}</div></div>
+  <div class="foot">CI de razón: EM ÷ EC × 100, redondeado; EC corregida entre 13 y 16 años según el manual. Categoría según la escala de conversión de resultados del manual. Calificación automática: verifique los criterios de cada prueba con el manual.</div>`;
+}
+window.addEventListener('beforeprint',()=>{ calcular(); armarInforme(680); });
+window.addEventListener('afterprint',()=>{ armarInforme(); });
+$('bPrint').onclick=()=>{ calcular(); armarInforme(680); const t0=performance.now(); try{ window.print(); }catch(e){}
+  if(enVisor && performance.now()-t0<400){ armarInforme(); toast('Este visor bloqueó la impresión. Abre el archivo en Chrome, Edge o Safari, o usa «Descargar informe».'); } };
+$('bDescInf').onclick=()=>{ calcular(); armarInforme(680);
+  const html=`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Informe Stanford-Binet${S.datos.dNombre?' · '+esc(S.datos.dNombre):''}</title><style>${$('infCSS').textContent}
+body{margin:0;background:#f4f6fa}.paper{background:#fff;max-width:820px;margin:20px auto;padding:34px 38px;box-shadow:0 2px 12px rgba(0,0,0,.1)}@media print{@page{size:A4;margin:14mm}body{background:#fff}.paper{box-shadow:none;margin:0;padding:0;max-width:none}}</style></head><body><div class="paper"><section class="inf">${$('informe').innerHTML}</section></div></body></html>`;
+  armarInforme();
+  const ok=descargar(html, nombreArchivo('Informe_Stanford-Binet','html'), 'text/html');
+  toast(!ok?'Este visor no permite descargas. Abre el archivo en tu navegador.'
+    : enVisor?'Descarga iniciada. Si no aparece el archivo, este visor bloquea las descargas: abre el calificador en tu navegador.'
+    : 'Informe descargado. Ábrelo en el navegador para imprimirlo o guardarlo como PDF.'); };
+$('bCopiar').onclick=()=>{ calcular(); armarInforme(); const el=$('informe'), sel=window.getSelection(), rg=document.createRange(); rg.selectNodeContents(el); sel.removeAllRanges(); sel.addRange(rg);
+  let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} sel.removeAllRanges();
+  toast(ok?'Informe copiado: pégalo en Word o Google Docs. Los gráficos pueden no pegarse; para conservarlos usa «Imprimir o guardar PDF».':'No se pudo copiar en este visor. Usa «Descargar informe».'); };
+
+/* ---------- nuevo, guardar, abrir ---------- */
+function volcar(){ previo={listo:false}; D.forEach(id=>{ $(id).value=S.datos[id]||''; }); $('dRed').checked=!!S.red; renderNiveles(); calcular(); }
+$('bNuevo').onclick=async()=>{ if(!(await confirmar('¿Empezar un protocolo nuevo? Los cambios no guardados se perderán.'))) return; S=nuevoEstado(); protoId=null; abiertos.clear(); volcar(); guardarActual(); irA('pReg'); toast('Protocolo nuevo'); };
+$('bGuardar').onclick=()=>{ if(!almacenOK){ toast('No se pudo guardar: este visor no permite almacenar datos. Abre el archivo en tu navegador.'); return; }
+  const L=store.get(KEY_LIST)||{}; if(!protoId) protoId='p'+Date.now();
+  L[protoId]={S, fecha:new Date().toISOString(), nombre:S.datos.dNombre||'(sin nombre)', em:A&&A.em, ci:A&&A.ci};
+  toast(store.set(KEY_LIST,L)?'Protocolo guardado en este dispositivo':'No se pudo guardar (almacenamiento lleno o no disponible)'); guardarActual(); };
+function lista(){ const L=store.get(KEY_LIST)||{}; const ks=Object.keys(L).sort((a,b)=>(L[b].fecha||'').localeCompare(L[a].fecha||''));
+  $('lista').innerHTML=!almacenOK?'<div class="pad" style="color:var(--warn)">Este visor no permite guardar ni abrir protocolos. Abre el archivo en tu navegador.</div>'
+   : ks.length?ks.map(k=>`<div class="pl"><div><b>${esc(L[k].nombre)}</b><br><small>${new Date(L[k].fecha).toLocaleString('es-PE')} · EM ${L[k].em!=null?ym(L[k].em):'—'} · CI ${L[k].ci??'—'}</small></div><button class="btn sm pri" data-open="${esc(k)}">Abrir</button><button class="btn sm" data-del="${esc(k)}">Borrar</button></div>`).join('')
+   :'<div class="pad" style="color:var(--mut)">No hay protocolos guardados en este dispositivo.</div>'; }
+$('bAbrir').onclick=()=>{ lista(); $('modAbrir').classList.add('on'); };
+$('cerrarAbrir').onclick=()=>$('modAbrir').classList.remove('on');
+$('modAbrir').addEventListener('click',async e=>{ if(e.target.id==='modAbrir') $('modAbrir').classList.remove('on');
+  const o=e.target.closest('[data-open]'), dl=e.target.closest('[data-del]'); const L=store.get(KEY_LIST)||{};
+  if(o&&L[o.dataset.open]){ S=normalizar(L[o.dataset.open].S); protoId=o.dataset.open; abiertos.clear(); volcar(); guardarActual(); $('modAbrir').classList.remove('on'); irA('pReg'); toast('Protocolo abierto'); }
+  if(dl){ $('modAbrir').classList.remove('on'); const okb=await confirmar('¿Borrar este protocolo guardado? No se puede deshacer.'); if(okb){ delete L[dl.dataset.del]; store.set(KEY_LIST,L); } lista(); $('modAbrir').classList.add('on'); } });
+$('bExport').onclick=()=>{ const L=store.get(KEY_LIST)||{}; if(!descargar(JSON.stringify({app:'sb-lm-calificador',v:2,protocolos:L},null,1),'Stanford-Binet_protocolos_'+new Date().toISOString().slice(0,10)+'.json','application/json')) toast('Este visor no permite descargas.'); };
+$('fImport').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ try{ const j=JSON.parse(rd.result); const L=store.get(KEY_LIST)||{}; const P=j.protocolos||{}; let n=0;
+  for(const k in P){ if(P[k]&&P[k].S){ L[k]=P[k]; n++; } } toast(store.set(KEY_LIST,L)?n+' protocolo(s) importado(s)':'No se pudo guardar la importación'); lista(); }catch(err){ toast('Archivo no válido'); } }; rd.readAsText(f); e.target.value=''; };
+$('mVer').onclick=()=>irA('pRes');
+
+/* ---------- inicio ---------- */
+const g=store.get(KEY_ACT); if(g&&g.S){ S=normalizar(g.S); protoId=g.protoId||null; }
+fijaAlturas(); volcar();
+})();
+
+</script>
+</body>
+</html>
